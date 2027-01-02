@@ -33,8 +33,9 @@ private:
 	TArray<FVector2D> Fly;
 	FString Shots;
 	float Settle = 6.f, Hold = 4.f, Waited = 0.f;
-	int32 Step = 0, Frames = 0, Flown = 0, Wrong = 0, Changes = 0;
+	int32 Step = 0, Frames = 0, Flown = 0, Wrong = 0, Changes = 0, Rests = 0, Smeared = 0;
 	double WorstCm = 0, CostSum = 0, CostMost = 0;
 	TArray<bool> WasNear;
+	TArray<FTransform> WasAt;
 	enum { Settling, AtClocks, Flying, Away, Back, Shooting, Done } Phase = Settling;
 };

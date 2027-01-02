@@ -581,7 +581,10 @@ def update(a) -> dict:
     ledger_file = project / f'ChicagoTiles/{year}.json'
     ledger = json.loads(ledger_file.read_text()) if ledger_file.is_file() else None
     before = tree(project, year)
-    broken = {u for u, r in (ledger or {}).get('units', {}).items() if any(f not in before for f in r['files'])}
+    # The packed lists of people and plants are read as they lie, and are few: one cut short or changed is brought again. The engine's own files are only looked for
+    # here, since a year has thousands; build_year_app.py reads them all.
+    spoilt = lambda f, sha: f not in before or (f.startswith('Content/ChicagoData/') and tb.sha256(project / f) != sha)
+    broken = {u for u, r in (ledger or {}).get('units', {}).items() if any(spoilt(f, sha) for f, sha in r['files'].items())}
     options = {'loading_range_m': a.loading_range, 'game_mode': a.game_mode}
     level = f'/Game/WebSlice/{year}/Maps/Year{year}'
     fresh = not package_files(project, level)

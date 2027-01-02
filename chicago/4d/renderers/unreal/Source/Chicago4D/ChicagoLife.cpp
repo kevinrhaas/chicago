@@ -179,13 +179,13 @@ void UChicagoLife::StandUp() {
 		G.Draws->SetCastShadow(I % 2 == 1);
 		G.Draws->SetNumCustomDataFloats(Here.Numbers);
 		G.Draws->SetHasPerInstancePrevTransforms(true);
-		G.Draws->SetCullDistances(0, FMath::RoundToInt(CVarGone.GetValueOnGameThread() * 100));
 		G.Draws->SetPrimitiveBoundsOverride(All.ExpandBy(400));	// the same whoever is where: nobody's step makes the engine measure it anew
 		G.Plays = UAnimSequenceTransformProviderDataInstance::CreateAnimSequenceTransformProviderDataInstance(K.Movements, G.Draws);
 		G.Draws->SetTransformProvider(G.Plays);
 		G.Draws->SetupAttachment(Root);
 		Kept.Add(G.Plays);
 	}
+	SetGone();
 	States.SetNum(Here.People.Num());
 	bUp = true;
 }
@@ -198,6 +198,12 @@ void UChicagoLife::TakeAway() {
 	States.Reset();
 	LevelsWas = FVector4f(0, 0, 0, 0);
 	bUp = false;
+}
+
+void UChicagoLife::SetGone() {
+	// Nought would mean no limit to the engine, which does nothing when the distance is the one it has.
+	const int32 Gone = FMath::Max(1, FMath::RoundToInt(CVarGone.GetValueOnGameThread() * 100));
+	for (const FGroup& G : Groups) G.Draws->SetCullDistances(0, Gone);
 }
 
 void UChicagoLife::SetLevels(float Fov, float Aspect) {
@@ -263,6 +269,7 @@ void UChicagoLife::Enter(int32 Person, bool bNear, const FChicagoPerson::FAt& At
 	Play(P, S, At, 0);
 	S.Last = FChicagoPerson::Place(At, P.Height);
 	S.Moved = Now;
+	S.bGoing = false;
 	S.Copy = G.Draws->AddInstance(S.Last, S.Track, true);
 	G.Draws->SetCustomData(S.Copy, P.Own);
 	G.bMoved = true;
@@ -299,9 +306,12 @@ void UChicagoLife::Update(const FVector& Eye, bool bAll, float Delta) {
 		// Where they were one picture ago, for the blur: they may not have been moved in every one.
 		const double Ago = Now - S.Moved;
 		const FTransform Was = bAll || Ago <= 0 ? To : Ago <= Delta * 1.01 ? S.Last : FTransform(To.GetRotation(), FMath::Lerp(To.GetLocation(), S.Last.GetLocation(), Delta / Ago), To.GetScale3D());
-		if (bAll || !To.Equals(S.Last, .001)) {
+		// Who has just stopped is sent once more: the engine keeps the place before until it is told another, and would smear them all through their rest.
+		const bool bGoes = !To.Equals(Was, .001);
+		if (bAll || bGoes || S.bGoing || !To.Equals(S.Last, .001)) {
 			Groups[S.Group].Draws->SetInstanceTransforms(S.Copy, To, Was, true);
 			Groups[S.Group].bMoved = true;
+			S.bGoing = bGoes;
 		}
 		S.Last = To;
 		S.Moved = Now;
@@ -334,6 +344,7 @@ void UChicagoLife::Tick(float Delta) {
 	FVector2D Screen(16, 9);
 	if (const UGameViewportClient* V = World->GetGameViewport()) V->GetViewportSize(Screen);
 	SetLevels(PC->PlayerCameraManager->GetFOVAngle(), Screen.Y > 0 ? float(Screen.X / Screen.Y) : 16.f / 9);
+	SetGone();
 	Update(PC->PlayerCameraManager->GetCameraLocation(), bAll, Delta);
 	Cost = (FPlatformTime::Seconds() - Began) * 1000;
 }
@@ -350,11 +361,11 @@ bool UChicagoLife::Shown(int32 Person, FShown& Out) const {
 	if (!bUp || !States.IsValidIndex(Person) || States[Person].Group == INDEX_NONE) return false;
 	const FState& S = States[Person];
 	const UInstancedSkinnedMeshComponent* C = Groups[S.Group].Draws;
+	const UAnimSequenceTransformProviderDataInstance* Plays = Groups[S.Group].Plays;
 	int32 Track = INDEX_NONE;
-	if (!C->GetInstanceTransform(S.Copy, Out.At, true) || !C->GetInstanceAnimationIndex(S.Copy, Track) || Track != S.Track) return false;
-	const FPlay Is = PlayOf(Here.People[Person], Here.People[Person].Where(Now));
-	Out.Sequence = Is.Sequence;
-	Out.Position = Is.Position;
+	if (!C->GetInstanceTransform(S.Copy, Out.At, true) || !C->GetInstancePrevTransform(S.Copy, Out.Was, true) || !C->GetInstanceAnimationIndex(S.Copy, Track) || Track != S.Track) return false;
+	Out.Sequence = Plays->GetSequenceIndex(S.Track, 0);
+	Out.Position = Plays->GetPosition(S.Track, 0).TargetPosition;
 	Out.bNear = S.Group % 2 == 1;
 	Out.Own.SetNumZeroed(Here.Numbers);
 	return C->GetCustomData(S.Copy, Out.Own);

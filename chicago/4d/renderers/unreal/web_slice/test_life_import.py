@@ -114,6 +114,13 @@ town = tb.verify(a.export, a.source)
 plain = rt.wanted_units(town, rt.importer_digest(True), led['options'], True)
 check("no other unit's stamp knows of the people: a year without them is built as before", all(led['units'][u]['stamp'] == s for u, s in plain.items()) and not any(u.startswith('life/') for u in plain), f'{len(plain)} units')
 
+# ---------------------------------------------------------------- a list that was spoilt is brought again
+whole = LIST.read_bytes()
+LIST.write_bytes(whole[:-50])
+got, said = bring('--plan')
+check('a packed list that was cut short is brought again by the same command, and nothing else', got and got.get('units') == [ly.HOLDER] and not got['retired'], said[-150:] or str(got)[:150])
+LIST.write_bytes(whole)
+
 # ---------------------------------------------------------------- what must be refused
 got, said = bring(life=None)
 check('a run that brings no people is refused while the level has them', got is None and '--drop-life' in said and files() == was, said.strip()[-170:])

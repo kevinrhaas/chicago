@@ -84,7 +84,8 @@ def off_way(w, x):
 days = {r['person']: r for r in seen['days_list']}
 check("the count is the day's own list in a page opened afresh", set(days) == set(by), f'{len(days)} there, {len(by)} here')
 check('everybody wears what the day says', all(days[k]['asset_id'] == q['dress'] for k, q in by.items() if k in days))
-moved = {k: math.dist(q['place'][:2], (days[k]['at']['e'], days[k]['at']['n'])) for k, q in by.items() if k in days and not q.get('path')}
+web = lambda q: (q.get('web_place') or q['place'])[:2]        # where the crowd had them, before anybody was given room
+moved = {k: math.dist(web(q), (days[k]['at']['e'], days[k]['at']['n'])) for k, q in by.items() if k in days and not q.get('path')}
 check("those who stand are at the day's place, or in the ring the crowd makes round it", max(moved.values()) < 2, f"{sum(v > .01 for v in moved.values())} of {len(moved)} stand in a ring, at most {max(moved.values()):.2f} m from the place")
 drawn, figures, far, late, errands = {}, {}, [], [], set()
 whole = {r['person'] for r in seen['days_list'] if r.get('whole_figure')}        # figures of the page's own, who potter about their place from the first second
@@ -98,12 +99,12 @@ for k, rows in drawn.items():
             errands.add(k)          # on their way home or to a neighbour's door: the page's own doing of the moment, off the day's list
         elif k in by:
             q = by[k]
-            far.append((off_way(q['path'], (e, n)) if q.get('path') else math.dist(q['place'][:2], (e, n)), k))
+            far.append((off_way(q['path'], (e, n)) if q.get('path') else math.dist(web(q), (e, n)), k))
         elif off_route((e, n)) <= reach - 1:
             late.append(k)
 off_list = {k for k in errands - set(by) if any(off_route(r[:2]) <= reach - 1 for r in drawn[k])}
 check("everybody the page's own crowd draws within reach is in the file", not late, f'{len(drawn)} drawn from {len(seen["drawn"])} places; not here: {sorted(set(late))[:5]}; {len(off_list)} more, off the day\'s list, were called out for the moment (another visit has others): {sorted(off_list)}')
-not_seen = [k for k, q in by.items() if k not in drawn and k not in figures and k not in whole and min(off_route(x) for x in ([q['path']['from'], q['path']['to']] if q.get('path') else [q['place'][:2]])) <= reach - 1]
+not_seen = [k for k, q in by.items() if k not in drawn and k not in figures and k not in whole and min(off_route(x) for x in ([q['path']['from'], q['path']['to']] if q.get('path') else [web(q)])) <= reach - 1]
 check('and everybody in the file is drawn by the page', not not_seen, f'not drawn: {not_seen[:5]}; not asked of the {len(whole)} whole figures, who move: {sorted(whole)}')
 
 
@@ -113,7 +114,7 @@ runs, half = [collections.defaultdict(list), collections.defaultdict(list)], len
 for i, row in enumerate(seen['timeline']):
     for k, e, n, heading, walk in row['at']:
         q = by[k]
-        x, y, face, _ = where(q['path'], row['t']) if q.get('path') else (*q['place'][:2], q['heading_deg'], 0)
+        x, y, face, _ = where(q['path'], row['t']) if q.get('path') else (*web(q), q['heading_deg'], 0)
         runs[i >= half][k].append((math.dist((x, y), (e, n)), abs((face - heading + 180) % 360 - 180)))
 off = {k: min((tuple(map(max, zip(*run[k]))) for run in runs if k in run)) for k in set(runs[0]) | set(runs[1])}
 turning = [k for k in off if k in runs[0] and k in runs[1] and abs(max(runs[0][k])[0] - max(runs[1][k])[0]) > .02]
@@ -123,6 +124,12 @@ check("everybody is where a crowd run in other steps has them, walkers at every 
 far = sorted((d, k) for d, k in far if k not in whole and k not in turning)
 aside = [(round(d, 2), k) for d, k in far if d > .02]
 check('and the visitor sees them there: at their place, or on the way they walk', len(aside) < .01 * len(far) and far[-1][0] < 1, f'{len(far)} sightings in the running page; {len(aside)} had stepped aside for somebody: {aside}')
+
+# ---------------------------------------------------------------- room for everybody
+aside = {k: math.dist(q['place'][:2], q['web_place']) for k, q in by.items() if 'web_place' in q}
+tight = lb.too_near([{**q, 'place': [*web(q), 0]} for q in people])
+check('nobody stands in somebody else, or in the way of one who walks', not lb.too_near(people), f'on the web {len(tight)} pairs are nearer than {lb.APART_M} m, the nearest {tight[0][0] if tight else 0:.2f} m')
+check('for that as few were moved as need be, and not far', max(aside.values(), default=0) <= 2 and len(aside) <= 1.5 * len(tight) + 5 and m['apart']['moved'] == len(aside), f"{len(aside)} moved, at most {max(aside.values(), default=0):.2f} m; of these at work {sum(by[k]['does'] == 'work' for k in aside)}")
 
 # ---------------------------------------------------------------- walls, water, ground
 ours, webs = seen['amiss']['file'], seen['amiss']['web']

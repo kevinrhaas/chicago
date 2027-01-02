@@ -6,7 +6,7 @@
 
 Stdlib only. The digests are the tiles' own (tools/scene_bundle.py). `verify` refuses people with a missing,
 cut-short, changed or unlisted file, of another year or another kind of export, in a dress that is not there, with a
-record that lacks something or holds nonsense, or with a round that does not add up; and, with --source, people made from files of the web that have changed since.
+record that lacks something or holds nonsense, standing in one another, or with a round that does not add up; and, with --source, people made from files of the web that have changed since.
 docs/unreal/TILES.md, "The people", has the contract.
 """
 from __future__ import annotations
@@ -25,6 +25,7 @@ from tiles_bundle import Refused, payload_digest, sha256
 SCHEMA = 'chicago4d-life/1'
 DOES = ('stand', 'talk', 'walk', 'work')
 MOVES = ('stand', 'talk', 'walk')
+APART_M = .6        # nearer than this, middle to middle, two bodies are in one another (life_capture.js keeps them .65 apart)
 
 
 def no_number(said: str):
@@ -81,6 +82,8 @@ def person(p: dict, m: dict) -> str | None:
     for piece, rgb in p['looks']['colours'].items():
         if piece not in m['dresses'][p['dress']]['colours'] or len(rgb) != 3 or not numbers(*rgb) or not all(0 <= v <= 1 for v in rgb):
             return f'a colour for {piece} that their dress cannot take'
+    if (bad := rgb_fault(p['looks']['skin_tint'], 4)) or (p['looks']['hair'] is not None and (bad := rgb_fault(p['looks']['hair'], 1))):
+        return f'a colour of skin or hair that is none: {bad}'
     w = p.get('path')
     if (p['does'] == 'walk') != bool(w):
         return 'a walk without a way, or a way without a walk'
@@ -105,6 +108,19 @@ def person(p: dict, m: dict) -> str | None:
         if math.dist(p['place'], (*w['from'], w['ground'][0][1])) > 0.001:
             return 'a place that is not where their way begins'
     return None
+
+
+def rgb_fault(rgb, most: float) -> str | None:
+    """What is wrong with a colour of three numbers, or None. A tint can make lighter, so it may be over 1."""
+    return None if isinstance(rgb, list) and len(rgb) == 3 and numbers(*rgb) and all(0 <= v <= most for v in rgb) else json.dumps(rgb)
+
+
+def too_near(people: list) -> list[tuple]:
+    """Who stands in somebody else, or in the way of one who walks: [metres, who, whom], the nearest first."""
+    still, ways = [p for p in people if not p.get('path')], [p for p in people if p.get('path')]
+    out = [(math.dist(p['place'][:2], q['place'][:2]), p['id'], q['id']) for i, p in enumerate(still) for q in still[i + 1:]]
+    out += [(off_line(p['place'], [w['path']['from'], w['path']['to']]), p['id'], w['id']) for p in still for w in ways]
+    return sorted(x for x in out if x[0] < APART_M)
 
 
 def numbers(*rows) -> bool:
@@ -158,6 +174,8 @@ def checked(export: Path, scene: str | None, source: Path | None) -> dict:
             raise Refused(f"the dress {name} is not among the files")
         if lacks := set(MOVES) - movements(export / d['file']):
             raise Refused(f"the dress {name} has no movement called {', '.join(sorted(lacks))}")
+        if not numbers(d['movements']['walk']['speed_m_s'], *(d['movements'][k]['seconds'] for k in MOVES)) or min(d['movements']['walk']['speed_m_s'], *(d['movements'][k]['seconds'] for k in MOVES)) <= 0:
+            raise Refused(f'the dress {name} has a movement without a length or a pace')
     told = read_json(export / 'life/people.json', 'the people themselves')
     if told.get('scene') != m['scene']['id']:
         raise Refused(f"life/people.json is of {told.get('scene')}, LIFE.json of {m['scene']['id']}")
@@ -167,6 +185,8 @@ def checked(export: Path, scene: str | None, source: Path | None) -> dict:
     for p in m['people']:
         if bad := person(p, m):
             raise Refused(f"{p['id']} has {bad}")
+    if tight := too_near(m['people']):
+        raise Refused(f"{len(tight)} pairs of people are in one another, first {tight[0][1]} and {tight[0][2]}, {tight[0][0]:.2f} m apart. Export the people again")
     if source is not None and (moved := changed(m, source)):
         raise Refused(f"{len(moved)} of the web's files have changed since: {', '.join(moved[:5])}. Export the people again")
     return m
@@ -181,7 +201,7 @@ def small(folder: Path, source: Path) -> dict:
     (source / 'data/a.json').write_text('{}')
     text = json.dumps({'animations': [{'name': n} for n in MOVES]}).encode()
     (folder / 'life/dresses/figure_smock.glb').write_bytes(struct.pack('<4sIII4s', b'glTF', 2, 20 + len(text), len(text), b'JSON') + text)
-    looks = {'height': 1.02, 'build': {}, 'colours': {'linen': [.3, .2, .1]}}
+    looks = {'height': 1.02, 'build': {}, 'skin_tint': [1, .9, .8], 'hair': [.1, .1, .1], 'colours': {'linen': [.3, .2, .1]}}
     path = {'from': [0, 0], 'to': [0, 5], 'length_m': 5, 'speed_m_s': 1.25, 'rest_at_to_s': 4, 'rest_at_from_s': 5, 'turn_s': .9, 'turns': 'left', 'round_s': 17, 'start_s': 3, 'ground': [[0, 1], [5, 1]]}
     people = [{'id': 'a', 'dress': 'smock', 'does': 'work', 'plays': 'stand', 'place': [1, 2, 3], 'heading_deg': 90, 'looks': looks},
               {'id': 'b', 'dress': 'smock', 'does': 'walk', 'plays': 'walk', 'place': [0, 0, 1], 'heading_deg': 0, 'looks': looks, 'path': path}]
@@ -189,10 +209,10 @@ def small(folder: Path, source: Path) -> dict:
     return stamp(folder, source)
 
 
-def stamp(folder: Path, source: Path) -> dict:
+def stamp(folder: Path, source: Path, people: int = 2) -> dict:
     row = lambda root, p: {'path': p, 'bytes': (root / p).stat().st_size, 'sha256': sha256(root / p)}
     files, inputs = [row(folder, 'life/dresses/figure_smock.glb'), row(folder, 'life/people.json')], [row(source, 'data/a.json')]
-    m = {'schema': SCHEMA, 'scene': {'id': '1835'}, 'source': {'inputs_digest': payload_digest(inputs)}, 'totals': {'people': 2}, 'dresses': {'smock': {'file': files[0]['path'], 'colours': {'linen': [.5, .5, .5]}}}, 'route': [[0, 0], [50, 0]], 'options': {'reach_m': 20},
+    m = {'schema': SCHEMA, 'scene': {'id': '1835'}, 'source': {'inputs_digest': payload_digest(inputs)}, 'totals': {'people': people}, 'dresses': {'smock': {'file': files[0]['path'], 'colours': {'linen': [.5, .5, .5]}, 'movements': {'stand': {'seconds': 8}, 'talk': {'seconds': 10}, 'walk': {'seconds': 2, 'speed_m_s': 1.25}}}}, 'route': [[0, 0], [50, 0]], 'options': {'reach_m': 20},
          'files': files, 'payload_digest': payload_digest(files), 'inputs': inputs, 'absent': ['data/b.json']}
     (folder / 'LIFE.json').write_text(json.dumps(m))
     return m
@@ -260,6 +280,25 @@ def self_test() -> int:
         refuses('a walker who is not at the start of the way', 'where their way begins', one(lambda p: p.update(place=[0, 2, 1]), 1))
         refuses('ground that is no number', 'NaN', way(ground=[[0, math.nan], [5, 1]]))
         refuses('a colour for a piece the dress has not', 'cannot take', one(lambda p: p['looks']['colours'].update(velvet=[0, 0, 0])))
+        for what, harm in (('a skin tint of two numbers', {'skin_tint': [1, 1]}), ('a skin tint in words', {'skin_tint': 'fair'}), ('no skin tint', {'skin_tint': None}),
+                           ('a hair colour of two numbers', {'hair': [.1, .1]}), ('a hair colour in words', {'hair': ['a', 'b', 'c']})):
+            refuses(what, 'skin or hair', one(lambda p, h=harm: p['looks'].update(h)))
+        refuses('a person without a word on their hair', "lacks 'hair'", one(lambda p: p['looks'].pop('hair')))
+        bald = Path(tmp) / 'bald'
+        shutil.copytree(whole, bald)
+        one(lambda p: p['looks'].update(hair=None))(bald)
+        ok('a person whose hair is that of their dress is taken', verify(bald, '1835', source)['people'][0]['looks']['hair'] is None)
+        refuses('a dress without movements', "lacks 'movements'", edit('LIFE.json', lambda m: m['dresses']['smock'].pop('movements')))
+        refuses('a dress whose walk has no pace', 'without a length or a pace', edit('LIFE.json', lambda m: m['dresses']['smock']['movements']['walk'].update(speed_m_s=0)))
+
+        def crowd(at):
+            f = at / 'life/people.json'
+            m = json.loads(f.read_text())
+            m['people'].append({**m['people'][0], 'id': 'c', 'place': [1.3, 2, 3]})
+            f.write_text(json.dumps(m))
+            stamp(at, source, 3)
+        refuses('two who stand in one another', 'a and c, 0.30 m apart', crowd)
+        refuses('somebody in the way of a walker', 'a and b, 0.50 m apart', one(lambda p: p.update(place=[.5, 2, 3])))
         refuses('a file nobody lists', 'does not name', lambda at: (at / 'life/dresses/figure_zzz.glb').write_bytes(b'x'))
 
         def unlisted(at):

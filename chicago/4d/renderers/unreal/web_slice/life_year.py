@@ -86,7 +86,9 @@ def eased(ground: list) -> list:
 
 def numbers(looks: dict, garments: list[str]) -> list[float]:
     """A person's own colours in the order the surfaces read them; -1 where the dress keeps its own."""
-    own = [*looks['skin_tint'], *looks['hair']]
+    own = [*looks['skin_tint'], *(looks['hair'] or [-1, -1, -1])]
+    if len(own) != 6:
+        raise ValueError('a colour of skin or hair that is not three numbers')
     for g in garments:
         own += looks['colours'].get(g, [-1, -1, -1])
     if unknown := set(looks['colours']) - set(garments):
@@ -187,6 +189,12 @@ def self_test() -> int:
         ok('a colour for a garment without a number is refused', False)
     except ValueError as x:
         ok('a colour for a garment without a number is refused', True, str(x))
+    try:
+        numbers({**looks, 'skin_tint': [1, 1]}, ['b'])
+        ok('a tint of two numbers is refused, and shifts nobody\'s coat', False)
+    except ValueError as x:
+        ok('a tint of two numbers is refused, and shifts nobody\'s coat', True, str(x))
+    ok("who has no colour of hair keeps the dress's", numbers({**looks, 'hair': None}, ['b'])[:9] == [1, .9, .8, -1, -1, -1, .1, .2, .3])
     return len(bad)
 
 

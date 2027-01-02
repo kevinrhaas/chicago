@@ -423,9 +423,13 @@ finished export, or in a folder of their own; the town is not read again. So far
 | `life/people.json` | one record for each person |
 | `life/dresses/figure_<dress>.glb` | each dress once, with the movements `stand`, `talk` and `walk` |
 
-- **Nobody is placed here.** The list is the page's own day (`human-days.js`); where each one stands, and a walker's
+- **Nobody is placed here, but some are set aside.** The list is the page's own day (`human-days.js`); where each one stands, and a walker's
   round, are read off a second crowd made with the page's own `crowd.js`, with its clock in our hands. Whole figures the
   page has already built are put on that list, since it leaves them out. No file of the web is changed.
+- **Room for everybody.** The day may set two people on one spot, or a worker in the middle of a ring of talkers. The web hides that near a visitor,
+  where one works, steps up or goes aside; a list that is played back cannot. So whoever would stand nearer than 65 cm to another, or to the line
+  a walker takes, is moved to the nearest free spot: a worker before a talker, at most 2 m, not through a wall, into water or off a step. `web_place` keeps where the
+  web had them, and `apart` in `LIFE.json` counts them. `life_bundle.py` refuses people nearer than 60 cm.
 - **Who is not in it**: whoever the page calls out of a door for the moment, to talk with a group or on the way home again.
   They are on no list, and another visit has others. In two visits these were six different people within reach of the route.
 - **A person**: `id`, `dress`, `does` (stand, talk, walk, work) and `plays`, the movement to show for it; `place`
@@ -454,7 +458,7 @@ finished export, or in a folder of their own; the town is not read again. So far
   People on or with a wagon are in `left_out`.
 - **Unchanged sources write nothing**, as for the tiles; `--check` says what is stale, and a forced second export is the
   same to the byte. Refused in plain words: a missing, cut
-  short, changed or unlisted file, a record that lacks something or holds nonsense, people of another year or beside the
+  short, changed or unlisted file, a record that lacks something or holds nonsense, people who stand in one another, people of another year or beside the
   town of another, other records than the town's, another kind of export, a source that has changed since.
 
 ## The people in the engine
@@ -464,6 +468,8 @@ python3 run_tiles.py --engine <UE> --project-dir <dir> --export <tiles export> -
 python3 build_year_app.py ...                                         # as for any year
 python3 life_app.py hold  --app <app> --life <life export> --out <dir>         # everybody read back and compared
 python3 life_app.py dyed  --app <app> --life <life export> --out <dir>         # everybody's own colours, found in pictures
+python3 life_app.py rest  --app <app> --life <life export> --out <dir>         # a walker at rest: as sharp as with the clock held?
+python3 life_app.py gone  --app <app> --views <views.json> --out <dir>         # is nobody drawn beyond chicago.People.GoneM?
 python3 life_app.py shots | film | cost ...                                    # pictures, a film, what they cost
 node life_views.mjs --life <life export> --spots <spots.json> --out <dir>      # the web's side of a pair, and the eye and the moment for `shots`
 python3 test_join_people.py --export <life export>
@@ -484,12 +490,14 @@ app reads it back from each.
 **Everybody's own colours** are 33 numbers of their copy, in the order of `people_assets.py`: three that multiply the skin, three for the
 hair, three for each of up to nine garments. Below nought the dress keeps its own. A garment with a colour is painted plain with it, as on the web.
 
-**The packed list** is `Content/ChicagoData/Life/<year>/people.bin`; `life_year.py` has its form. The 10 cm steps of the board walks are eased over
+**The packed list** is `Content/ChicagoData/Life/<year>/people.bin`; `life_year.py` has its form. One that is missing, cut short or changed is brought again by the same command. The 10 cm steps of the board walks are eased over
 30 cm there, and stay within 3 cm of the exported ground.
 
 **In the app** (`ChicagoLife.cpp`) each dress has two components of its own, near with shadows and far without, outside every level that streams. Walkers follow the
 formula above with the world's clock, `walk` runs at pace / (the dress's pace x their height), and every leg and rest starts its movement anew with a quarter of a second between
 them. Who stands costs nothing once they stand; a walker is moved when they would have gone a third of a pixel. No ray is cast.
+The engine keeps for each copy where it was one picture ago, and keeps it until it is told another: who has stopped is therefore sent once more, or they would be drawn smeared,
+as if still walking, all through their rest.
 
 | console variable | does |
 |---|---|
@@ -498,6 +506,8 @@ them. Who stands costs nothing once they stand; a walker is moved when they woul
 | `chicago.People.ShadowM` | how near they cast shadows, 30 m |
 | `chicago.People.Level1M`, `Level2M` | where the second and third level of detail begin, 30 and 60 m |
 | `chicago.People.GoneM` | beyond it nobody is drawn, 600 m |
+
+All of them can be changed while the app runs.
 
 **Skin gets more of the sky.** The web lights skin with 2.1 times the sky's share (`human-skin.js`); without that a face was half as bright as the coat
 under it. The skin surface adds what is missing from the level's own sky light, as light of its own.

@@ -5,12 +5,16 @@
     python3 life_app.py shots --app <app> --views <views.json> --out <new dir> [--res 1600x900] [--also '<more for the app>']
     python3 life_app.py dyed  --app <app> --life <life export> --out <new dir>
     python3 life_app.py film  --app <app> --views <views.json> --out <new dir> --seconds 12
+    python3 life_app.py rest  --app <app> --life <life export> --out <new dir> [--who <id>]
+    python3 life_app.py gone  --app <app> --views <views.json> --out <new dir>
     python3 life_app.py cost  --app <app> --route <routes/...txt> --out <new dir> [--order on,off,off,on]
 
 `hold` reads back from the running app what is drawn of everybody (ChicagoLifeTest.h) and compares it with people.json, which the
 app has never seen: its packed list was made from it. `shots` and `film` use a copy of the app signed without the sandbox, the same
 binary and the same cooked town, and delete it: a packaged app can save no picture here. A view is {name, e, n, eye, heading, pitch, hfov, clock},
 metres and degrees.
+`rest` films a walker who stands still between two ways, and holds the running picture against the same man with the clock held: a smear shows in no held picture.
+`gone` says whether nobody is drawn beyond chicago.People.GoneM when it is set in the running app.
 `dyed` takes pictures without light and looks for everybody's own colours in them. `cost` runs the app as it was packaged along one route with the people and without, and compares the medians.
 """
 import argparse
@@ -99,6 +103,80 @@ def cost(a):
     more = {f'{w}_{k}': round(statistics.mean(of('on', w, k)) - statistics.mean(of('off', w, k)), 3) for w in ('gpu', 'game', 'render', 'frames') for k in ('p50_ms', 'p95_ms', 'p99_ms') if of('on', w, k) and of('off', w, k)}
     (a.out / 'cost.json').write_text(json.dumps({'app': str(a.app), 'route': a.route.name, 'resolution': '%dx%d' % a.res, 'also': a.also, 'mac': walker.the_mac(), 'more_with_people': more, 'owner': owner(), 'runs': rows}, indent=1) + '\n')
     print(json.dumps({'more_with_people': more, 'owner': owner()}))
+
+
+def pixels(file):
+    import numpy as np
+    from PIL import Image
+    return np.asarray(Image.open(file).convert('L')).astype(float)
+
+
+def rest(a):
+    """Is a walker who has stopped as sharp while the clock runs as he is with the clock held? The engine keeps where somebody was a picture ago until it is told anew."""
+    import numpy as np
+    m, fps, settle, off, wide = lb.verify(a.life), 30, 6, 4.6, 32
+    calm = []
+    for p in m['people']:
+        if not (w := p.get('path')) or p['looks']['age'] < 16 or a.who not in (None, p['id']):
+            continue
+        go = w['length_m'] / w['speed_m_s']
+        for end, x0, long in (('to', go, w['rest_at_to_s']), ('from', 2 * go + w['rest_at_to_s'], w['rest_at_from_s'])):
+            t0 = (x0 - w['start_s']) % w['round_s']
+            t1, at = t0 + long - w['turn_s'], w[end]
+            near = min(([e0 + (e1 - e0) * k / 200, n0 + (n1 - n0) * k / 200] for (e0, n0), (e1, n1) in zip(m['route'], m['route'][1:]) for k in range(201)), key=lambda s: math.dist(s, at))
+            if settle + 1 < t0 and t1 < 20 and t1 - t0 > 3 and off < math.dist(near, at) < 25:
+                calm.append((t1 - t0, p, t0, t1, at, near, w['ground'][-1 if end == 'to' else 0][1]))
+    if not calm:
+        sys.exit('no grown walker rests near the route between 7 and 20 seconds after the start: name one with --who, or another list')
+    _, p, t0, t1, at, near, up = max(calm, key=lambda c: c[0])
+    d, tall = math.dist(near, at), 1.72 * p['looks']['height']
+    e, n = (at[k] + (near[k] - at[k]) * off / d for k in (0, 1))
+    view = {'name': 'run', 'e': round(e, 3), 'n': round(n, 3), 'eye': round(up + .8 * tall, 3), 'heading': round(math.degrees(math.atan2(at[0] - e, at[1] - n)), 2), 'pitch': 0, 'hfov': wide, 'clock': -1}
+    at_rest = [t0 + 1 + (t1 - t0 - 1.6) * k / 4 for k in range(5)]
+    for name, views in (('run', [view]), ('held', [{**view, 'name': f'held_{k}', 'clock': round(t, 3)} for k, t in enumerate(at_rest)])):
+        (a.out / f'{name}.json').write_text(json.dumps(views))
+    high, width = a.res[1], a.res[0]
+    f = width / 2 / math.tan(math.radians(wide / 2)) / off
+    # Head, neck and breast, in the middle of the picture: .8 of somebody's height is at the eye's own.
+    box = slice(max(0, round(high / 2 - .17 * tall * f)), round(high / 2 + .1 * tall * f)), slice(round(width / 2 - .13 * f), round(width / 2 + .13 * f))
+    sharp = lambda im: float(np.abs(np.diff(im[box], axis=1)).mean())
+    copy, saved = loose(a.app, a.out), a.out / 'frames'
+    try:
+        code, _ = walker.run_app(copy, a.out / 'run.log', ['-benchmark', f'-fps={fps}', '-dumpmovie', f'-ChicagoLifeHold={t1 - settle + 1:.2f}', f'-ChicagoLifeShots={saved}', f'-userdir={saved}', '-ExecCmds=r.VSync 0'], 3000, a.res,
+                                 f"-ChicagoLifeViews={views_of(a.out / 'run.json')}")
+        frames = sorted(saved.rglob('MovieFrame*.*'))
+        mine = frames[round((t0 + 1) * fps):round((t1 - .6) * fps)]
+        running = [sharp(pixels(x)) for x in mine]
+        if mine:
+            shutil.copy(mine[len(mine) // 2], a.out / f'running{mine[0].suffix}')
+        held_code, _ = walker.run_app(copy, a.out / 'held.log', [f'-ChicagoLifeShots={a.out}', f"-userdir={a.out / 'user'}", '-ExecCmds=r.VSync 0'], 900, a.res, f"-ChicagoLifeViews={views_of(a.out / 'held.json')}")
+    finally:
+        for x in (copy, saved, a.out / 'user'):
+            shutil.rmtree(x, ignore_errors=True)
+    held = [sharp(pixels(x)) for x in sorted(a.out.glob('held_*.png'))]
+    share = statistics.median(running) / statistics.median(held) if running and held else 0
+    out = {'who': p['id'], 'rests': [round(t0, 2), round(t1, 2)], 'pictures': len(running), 'running': round(statistics.median(running), 3) if running else None, 'held': round(statistics.median(held), 3) if held else None,
+           'as_sharp_as_held': round(share, 3), 'exits': [code, held_code], 'owner': owner()}
+    (a.out / 'rest.json').write_text(json.dumps(out, indent=1) + '\n')
+    print(json.dumps(out))
+    sys.exit(not share > .85)
+
+
+def gone(a):
+    """The first view with everybody, with nobody, and with a limit nearer than anybody: the last two must be one picture."""
+    import numpy as np
+    top, got = a.out, {}
+    a.views = a.views.resolve()
+    for name, also in (('all', ''), ('none', ',ShowFlag.SkeletalMeshes 0,ShowFlag.InstancedSkinnedMeshes 0'), ('limit', ',chicago.People.GoneM 1')):
+        a.out, a.also = top / name, also
+        a.out.mkdir(exist_ok=True)
+        shots(a)
+        got[name] = pixels(a.out / f"{json.loads(a.views.read_text())[0]['name']}.png")
+    unlike = lambda x, y: float((np.abs(got[x] - got[y]) > 16).mean())
+    out = {'people_fill': round(unlike('all', 'none'), 5), 'left_beyond_the_limit': round(unlike('limit', 'none'), 5)}
+    (top / 'gone.json').write_text(json.dumps(out) + '\n')
+    print(json.dumps(out))
+    sys.exit(not (out['people_fill'] > .005 and out['left_beyond_the_limit'] < .1 * out['people_fill']))
 
 
 # ---------------------------------------------------------------- hold
@@ -206,17 +284,25 @@ def hold(a):
         plays = 'walk' if walks else 'stand' if w else p['plays']
         if life_year.PLAYS[int(r['plays'])] != plays:
             wrong_play.append((r['id'], t, r['plays']))
-        if walks:       # the legs go with the ground: a clip's second for every 1.25 m of somebody as tall as their dress
+        if not walks:       # who stands began at a moment of their own
+            long = m['dresses'][p['dress']]['movements'][plays]['seconds']
+            off = (life_year.start_of(r['id']) * long + t - float(r['position'])) % long
+            phase = max(phase, min(off, long - off))
+        else:       # the legs go with the ground: a clip's second for every 1.25 m of somebody as tall as their dress
             x = (t + w['start_s']) % w['round_s']
             x -= 0 if x < w['length_m'] / w['speed_m_s'] else w['length_m'] / w['speed_m_s'] + w['rest_at_to_s']
             clip = m['dresses'][p['dress']]['movements']['walk']
             off = (x * w['speed_m_s'] / (clip['speed_m_s'] * p['looks']['height']) - float(r['position'])) % clip['seconds']
-            phase = max(phase, min(off, clip['seconds'] - off))
+            # The engine keeps a pace to one part in 2048: over a long way that adds up, and is no slide anybody sees.
+            phase = max(phase, min(off, clip['seconds'] - off) - (x * 1.5 / 2048 if r['how'] != 'held' else 0))
+    still = [(r['id'], float(r['e']), float(r['n'])) for r in next(iter(moments.values()), []) if not by[r['id']].get('path')]
+    tight = sorted((round(math.dist(x[1:], y[1:]), 2), x[0], y[0]) for i, x in enumerate(still) for y in still[i + 1:] if math.dist(x[1:], y[1:]) < lb.APART_M)
+    check('no two who stand are in one another', still and not tight, f'{len(still)} stand; nearer than {lb.APART_M} m: {len(tight)} pairs {tight[:4]}')
     check('within 5 cm of where the list has them', worst[0] < .05, f'{len(rows)} places, at most {worst[0] * 100:.2f} cm: {worst[1]}')
     check('within 5 cm of the ground that was exported', high[0] < .05, f'at most {high[0] * 100:.2f} cm: {high[1]}')
     check('and turned within a degree', turned[0] < 1, f'at most {turned[0]:.3f} degrees: {turned[1]}')
     check('as tall as the list has them, in their own colours', size < 1e-3 and dyed < 1e-3, f'heights within {size:.5f}, colours within {dyed:.5f}')
-    check('each does what the list says, and legs keep step with the ground', not wrong_play and phase < .004, f'{len(wrong_play)} wrong {wrong_play[:3]}; steps within {phase * 1000:.1f} ms')
+    check('each does what the list says, and legs keep step with the ground', not wrong_play and phase < .004, f'read back from what plays; {len(wrong_play)} wrong {wrong_play[:3]}; steps within {phase * 1000:.1f} ms')
     held = [r for r in rows if r['how'] == 'held' and r['ground'] != 'none']
     off = sorted((abs(float(r['ground']) - float(r['up'])), r['id']) for r in held)
     beside = collections.Counter(k for d, k in off if d > .05)
@@ -224,6 +310,7 @@ def hold(a):
     check('and the ground the app is solid with lies under their feet', share > .97, f"{len(off)} of {len([r for r in rows if r['how'] == 'held'])} places have something solid under them; {100 * share:.1f}% within 5 cm; not: {beside.most_common(6)}")
     flown = next((walker.fields(l) for l in text.splitlines() if 'CHICAGO_LIFE_FLOWN' in l), None)
     check('nobody is doubled or lost while the visitor flies down the street', flown and flown['wrong'] == '0' and float(flown['worst_cm']) < 5, json.dumps(flown))
+    check('and nobody at rest is drawn as if they still walked', flown and int(flown.get('rests', 0)) > 1000 and flown.get('smeared') == '0', f"{(flown or {}).get('smeared', 'not told')} of {(flown or {}).get('rests', 0)}")
     gone = next((walker.fields(l) for l in text.splitlines() if 'CHICAGO_LIFE_OFF' in l), None)
     check('they go away when they are told to, and come back', gone and gone['copies'] == '0' and any(k[0] == 'again' for k in moments), json.dumps(gone))
     wanted = {n: set(range(1, len(g) + 1)) for n, g in garments.items()}
@@ -338,7 +425,7 @@ def dyed(a):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     does = p.add_subparsers(dest='do', required=True)
-    for name, run in (('hold', hold), ('shots', shots), ('dyed', dyed), ('film', film), ('cost', cost)):
+    for name, run in (('hold', hold), ('shots', shots), ('dyed', dyed), ('film', film), ('rest', rest), ('gone', gone), ('cost', cost)):
         q = does.add_parser(name)
         q.set_defaults(run=run)
         q.add_argument('--app', type=Path, required=True)
@@ -349,13 +436,17 @@ def main():
             q.add_argument('--life', type=Path, required=True)
             q.add_argument('--clocks', default=CLOCKS)
             q.add_argument('--log', type=Path, help='read this log instead of running the app')
-        if name in ('shots', 'film'):
+        if name in ('shots', 'film', 'gone'):
             q.add_argument('--views', type=Path, required=True)
+        if name == 'rest':
+            q.add_argument('--life', type=Path, required=True)
+            q.add_argument('--who', help='a walker of the list; the one with the longest rest near the route when left out')
+            q.set_defaults(res=(960, 540))
         if name == 'dyed':
             q.add_argument('--life', type=Path, required=True)
             q.add_argument('--views', type=Path, help='made from the list when it is left out')
             q.add_argument('--most', type=int, default=12)
-        if name in ('shots', 'dyed'):
+        if name in ('shots', 'dyed', 'gone'):
             q.add_argument('--hold', type=float, default=4, help='seconds before each picture')
         if name == 'film':
             q.add_argument('--seconds', type=float, default=12)

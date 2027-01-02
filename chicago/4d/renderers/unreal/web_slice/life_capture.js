@@ -28,6 +28,7 @@ const SEE_M = 590;        // the crowd draws to 600 m: nobody is looked at from 
 const STEP_S = 0.5;       // shorter than a turn, so every turn is seen
 const FPS = 30;
 const WALKED = new Set(['terrain', 'streets', 'yard-ground', 'frontage', 'working_bank', 'wharves', 'crossings']);   // the web's layers a foot can stand on
+const APART_M = 0.65, ASIDE_M = 2;      // how near two may stand, middle to middle, and how far one may be moved for it
 const SHOE_M = 0.06, UP_M = 0.3;      // half a shoe, and the most that what is drawn may lie over the web's own height for a foot
 
 /** The ground a figure of the page is stood on (main.js figureGround), asked of a figure. */
@@ -103,6 +104,33 @@ function asLaid(a, ground, spots, { sheets, lift_m }) {
   };
 }
 
+/**
+ * Room for everybody: the day may set two people on one spot, or a worker in the middle of a ring of talkers. On the web they come apart
+ * when a visitor is near, since one works, steps up or goes aside; a list that is played back cannot do that. So whoever would stand nearer than
+ * `APART_M` to another, or to a walker's way, goes to the nearest free spot: a worker before a talker, whose ring stays whole, and nobody twice.
+ * `found`: who was found where; `foot`: the height for a foot, at the spots `aside` gives. Changes the spot of those who move, and keeps the web's in `web`.
+ */
+const aside = ([e, n]) => { const out = []; for (let k = 1; k <= ASIDE_M / 0.1; k++) for (let i = 0; i < 24; i++) out.push([e + k * 0.1 * Math.cos(i * Math.PI / 12), n + k * 0.1 * Math.sin(i * Math.PI / 12)]); return out; };
+const crowded = (found) => {
+  const still = found.filter((f) => !f.path), ways = found.filter((f) => f.path), pairs = [];
+  still.forEach((f, i) => { const near = (d, other) => { if (d < APART_M) pairs.push({ d, f, other }); }; for (const g of still.slice(i + 1)) near(Math.hypot(f.spots[0][0] - g.spots[0][0], f.spots[0][1] - g.spots[0][1]), g); for (const w of ways) near(fromLine(f.spots[0], [w.path.from, w.path.to]), w); });
+  return pairs.sort((p, q) => p.d - q.d || (p.f.key < q.f.key ? -1 : 1));
+};
+function spread(found, foot, a) {
+  const fits = (x) => a.standPlace.clear({ e: x[0], n: x[1] }) && !a.terrain.isWater(...x);
+  for (let pairs; (pairs = crowded(found)).length;) {
+    const { f, other } = pairs[0], rank = (p) => (p.path || p.web ? 9 : p.o.activity === 'work' ? 0 : 1), goes = rank(f) < rank(other) || (rank(f) === rank(other) && f.key > other.key) ? f : other, from = goes.spots[0], up = foot(...from);
+    if (rank(goes) === 9) throw new Error(`${f.key} and ${other.key} stand in one another and both have moved`);
+    const free = (x) => found.every((g) => g === goes || (g.path ? fromLine(x, [g.path.from, g.path.to]) : Math.hypot(x[0] - g.spots[0][0], x[1] - g.spots[0][1])) >= APART_M);
+    // Not through a wall, and not up or down more than a step.
+    const open = (x) => !fits(from) || Array.from({ length: 15 }, (_, i) => (i + 1) / 15).every((k) => fits([from[0] + (x[0] - from[0]) * k, from[1] + (x[1] - from[1]) * k]));
+    const to = aside(from).find((x) => free(x) && fits(x) && open(x) && Math.abs(foot(...x) - up) < 0.25);
+    if (!to) throw new Error(`${f.key} and ${other.key} stand ${pairs[0].d.toFixed(2)} m apart, and there is no free spot within ${ASIDE_M} m of ${goes.key}`);
+    goes.web = from; goes.spots = [to];
+  }
+  return found.filter((f) => f.web).map((f) => Math.hypot(f.spots[0][0] - f.web[0], f.spots[0][1] - f.web[1]));
+}
+
 /** Every chosen person's place, and a walker's round, as the crowd was seen to have them. `laid`: what the tiles lay higher than the web does, and by how much. */
 export function places(list, route, laid) {
   const a = town(), ground = footing(a), by = new Map(list.town.map((o) => [o.person, o])), chosen = new Set(list.chosen), seen = new Map(), problems = [];
@@ -122,8 +150,9 @@ export function places(list, route, laid) {
     const n = path ? Math.ceil(path.length_m / 0.05) : 0;      // closer than a shoe is long, so that a foot is up before it comes to the edge of a board
     found.push({ key, o, rows, path, spots: path ? Array.from({ length: n + 1 }, (_, i) => path.from.map((v, k) => v + (path.to[k] - v) * i / n)) : [[rows[0].e, rows[0].n]] });
   }
-  const foot = asLaid(a, ground, found.flatMap((f) => f.spots), laid);
-  for (const { key, o, rows, path, spots } of found) {
+  const close = new Set(crowded(found).flatMap((p) => [p.f, p.other]).filter((f) => !f.path));
+  const foot = asLaid(a, ground, [...found.flatMap((f) => f.spots), ...[...close].flatMap((f) => aside(f.spots[0]))], laid), moved = spread(found, foot, a);
+  for (const { key, o, rows, path, spots, web } of found) {
     const heights = spots.map(([e, n]) => foot(e, n)), up = Math.max(...spots.map(([e, n], i) => heights[i] - ground(e, n))); if (up > 0.005) raised.push(up);
     const heading = path ? ((Math.atan2(path.to[0] - path.from[0], path.to[1] - path.from[1]) * 180) / Math.PI + 360) % 360 : rows[0].heading;
     if (path) {
@@ -131,9 +160,9 @@ export function places(list, route, laid) {
       for (const k of ['length_m', 'rest_at_to_s', 'rest_at_from_s', 'round_s', 'start_s']) path[k] = r(path[k], 1e6);
       path.from = path.from.map((v) => r(v)); path.to = path.to.map((v) => r(v));
     }
-    people.push({ id: key, dress: o.asset_id, does: path ? 'walk' : o.activity === 'walk' ? 'stand' : o.activity, place: [r(spots[0][0]), r(spots[0][1]), r(heights[0])], heading_deg: r(heading, 1e3), ...(o.load ? { carries: { what: o.load, only: o.laden === 'out' ? 'from -> to' : 'both ways' } } : {}), ...(path ? { path } : {}) });
+    people.push({ id: key, dress: o.asset_id, does: path ? 'walk' : o.activity === 'walk' ? 'stand' : o.activity, place: [r(spots[0][0]), r(spots[0][1]), r(heights[0])], ...(web ? { web_place: web.map((v) => r(v)) } : {}), heading_deg: r(heading, 1e3), ...(o.load ? { carries: { what: o.load, only: o.laden === 'out' ? 'from -> to' : 'both ways' } } : {}), ...(path ? { path } : {}) });
   }
-  return { people, lost, problems, pace_m_s: PACE_M_S, raised: { people: raised.length, most_m: r(Math.max(0, ...raised)) } };
+  return { people, lost, problems, pace_m_s: PACE_M_S, raised: { people: raised.length, most_m: r(Math.max(0, ...raised)) }, apart: { least_m: APART_M, moved: moved.length, most_m: r(Math.max(0, ...moved)) } };
 }
 
 /** Where another crowd, in other steps, has everybody at some later times: the test holds the file's rounds against it. */

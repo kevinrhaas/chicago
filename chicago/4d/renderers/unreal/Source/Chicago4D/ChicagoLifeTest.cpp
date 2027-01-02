@@ -153,7 +153,7 @@ void UChicagoLifeTest::Tick(float Delta) {
 		while (I + 1 < Fly.Num() && Left > FVector2D::Distance(Fly[I], Fly[I + 1])) { Left -= FVector2D::Distance(Fly[I], Fly[I + 1]); ++I; }
 		if (I + 1 >= Fly.Num()) {
 			Tell(*Life, TEXT("running"));
-			UE_LOG(LogTemp, Display, TEXT("CHICAGO_LIFE_FLOWN frames=%d metres=%.0f wrong=%d worst_cm=%.3f changes=%d game_ms=%.4f game_most_ms=%.4f"), Flown, Gone, Wrong, WorstCm, Changes, CostSum / FMath::Max(1, Flown), CostMost);
+			UE_LOG(LogTemp, Display, TEXT("CHICAGO_LIFE_FLOWN frames=%d metres=%.0f wrong=%d worst_cm=%.3f changes=%d rests=%d smeared=%d game_ms=%.4f game_most_ms=%.4f"), Flown, Gone, Wrong, WorstCm, Changes, Rests, Smeared, CostSum / FMath::Max(1, Flown), CostMost);
 			Set(TEXT("chicago.People"), 0);
 			Next(Away);
 			return;
@@ -165,11 +165,18 @@ void UChicagoLifeTest::Tick(float Delta) {
 		CostMost = FMath::Max(CostMost, Life->CostMs());
 		Wrong += Life->Copies() != People.Num();
 		WasNear.SetNumZeroed(People.Num());
+		WasAt.SetNum(People.Num());
 		for (int32 P = 0; P < People.Num(); ++P) {
 			UChicagoLife::FShown S;
 			if (!Life->Shown(P, S)) { ++Wrong; continue; }
 			Changes += WasNear[P] != S.bNear;
 			WasNear[P] = S.bNear;
+			// Somebody who is where they were in the picture before must not be drawn as if they came from elsewhere. Far walkers wait some pictures between two steps: these do move.
+			if (People[P].bWalks && !People[P].Where(Life->Clock()).bMoves && S.At.Equals(WasAt[P], .001)) {
+				++Rests;
+				Smeared += !S.Was.Equals(S.At, .01);
+			}
+			WasAt[P] = S.At;
 			WorstCm = FMath::Max(WorstCm, FVector::Dist(S.At.GetLocation(), FChicagoPerson::Place(People[P].Where(Life->Clock()), People[P].Height).GetLocation()));
 		}
 	} else if (Phase == Away) {

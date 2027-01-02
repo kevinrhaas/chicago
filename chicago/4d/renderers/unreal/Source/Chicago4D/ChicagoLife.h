@@ -52,7 +52,13 @@ public:
 	virtual bool DoesSupportWorldType(const EWorldType::Type Type) const override { return Type == EWorldType::Game || Type == EWorldType::PIE; }
 
 	/** What is drawn of a person, read back from the component that draws them. */
-	struct FShown { FTransform At; int32 Sequence = 0; double Position = 0; bool bNear = false; TArray<float> Own; };
+	struct FShown {
+		FTransform At, Was;	// Was: where the engine takes them to have been one picture ago, which is what smears or sharpens them
+		int32 Sequence = INDEX_NONE;
+		double Position = 0;
+		bool bNear = false;
+		TArray<float> Own;
+	};
 	/** False when they are not drawn, or are drawn more than once. */
 	bool Shown(int32 Person, FShown& Out) const;
 	const FChicagoPeople& List() const { return Here; }
@@ -81,6 +87,7 @@ private:
 		double Moved = -1;	// the clock when they were last put somewhere
 		int64 Leg = MIN_int64;	// the part of their round whose movement is playing
 		bool bMoves = false;
+		bool bGoing = false;	// the engine was last told that they came from somewhere else
 	};
 	struct FPlay { int32 Sequence = 0; double Position = 0, Rate = 1; };
 
@@ -88,6 +95,7 @@ private:
 	void StandUp();
 	void TakeAway();
 	void SetLevels(float Fov, float Aspect);
+	void SetGone();
 	FPlay PlayOf(const FChicagoPerson& P, const FChicagoPerson::FAt& At) const;
 	void Play(const FChicagoPerson& P, FState& S, const FChicagoPerson::FAt& At, float Blend);
 	void Enter(int32 Person, bool bNear, const FChicagoPerson::FAt& At);
@@ -101,7 +109,7 @@ private:
 	TArray<FGroup> Groups;	// two to a dress: far, near
 	TArray<FState> States;
 	double Now = 0, Cost = 0;
-	float Lens = 0, FixedWas = -1;
+	float FixedWas = -1;
 	FVector4f LevelsWas = FVector4f(0, 0, 0, 0);
 	bool bSearched = false, bUp = false;
 };
