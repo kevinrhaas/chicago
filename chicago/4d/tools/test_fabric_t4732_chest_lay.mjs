@@ -16,6 +16,9 @@
  *     review's lapel and shoulder bearings (16, -16, 60, -60 degrees): before (the stripes laid on the
  *     bind pose, fabric.js before round 15), after (laid arms down, fabric.js LAY.down, layDown), and
  *     with the idle clip's own pose (the chest's frame taken out) for reference;
+ *     The side below the armhole keeps its bind points (LAY.pit): there the arm's weight, swung down,
+ *     folds the cloth in on itself, and round 15's first picture run showed stripes laid on that fold
+ *     as a bright zigzag in the front crease (wool-r14-shoulder-yaw60/yawm60, side-yaw90);
  *  2. the same on a striped work shirt (the driver's body the review's stripeshirt frames draw);
  *  3. fabric.js carries it: layPatterns gives each patterned mesh its arms-down points (chiLayPos), a
  *     far level and an unskinned piece share their own positions, and the program lays by them.
@@ -229,9 +232,17 @@ function study(asset, re, label) {
     { const I = idleInChest(o, P), J = jointsOf(o), bpp = bindPositions(o), d = [], upm = upmOf(o);
       for (let i = 0; i < bp.count; i++) { const dy = J.neck_01[1] - bpp[i * 3 + 1]; if (!(dy > 0 && dy < 0.22 * upm && bpp[i * 3 + 2] > J.neck_01[2]) || Number.isNaN(down[i])) continue; d.push(1000 / upm * Math.hypot(L.getX(i) - I[i * 3], L.getY(i) - I[i * 3 + 1], L.getZ(i) - I[i * 3 + 2])); }
       d.sort((a, b) => a - b); row.down_vs_idle_mm = { points: d.length, p50: +d[d.length >> 1].toFixed(1), p95: +d[Math.floor(d.length * 0.95)].toFixed(1) }; }
+    // LAY.pit: the side below the armhole, where the arm's weight swung down folds the cloth in on
+    // itself, keeps its bind points (round 15's first picture run: a bright zigzag in the front crease)
+    { const Jm = new THREE.Vector3(...jointsOf(o).upperarm_l).applyMatrix4(o.bindMatrixInverse), r = Math.abs(Jm.x);
+      let n = 0, off = 0;
+      for (let i = 0; i < bp.count; i++) { if (!(bp.getY(i) < Jm.y - F.LAY.pit[1] * r && Math.abs(bp.getX(i)) > F.LAY.pit[3] * r && bp.getY(i) > Jm.y - 2 * r)) continue; n++; off = Math.max(off, Math.hypot(L.getX(i) - bp.getX(i), L.getY(i) - bp.getY(i), L.getZ(i) - bp.getZ(i))); }
+      row.pit = { points: n, off_mm: +(1000 / upmOf(o) * off).toFixed(3) };
+      assert(n > 20 && row.pit.off_mm < 0.01, `${o.name}: the side below the armhole keeps its bind points (${n} points, at most ${row.pit.off_mm} mm off)`); }
     for (const y of VIEWS) row.views[y] = { before: turns(o, P, bind, y), after: turns(o, P, down, y), idle: turns(o, P, idle, y) };
     row.cloth = { before: turns3(o, P, bind), after: turns3(o, P, down), idle: turns3(o, P, idle) };
     console.log(`${label} (${o.name}): the arms-down points stand ${row.down_vs_idle_mm.p50} mm (95th percentile ${row.down_vs_idle_mm.p95}) from the idle pose's own, over ${row.down_vs_idle_mm.points} points of the front`);
+    console.log(`   the side below the armhole (LAY.pit): ${row.pit.points} points on their bind, at most ${row.pit.off_mm} mm off`);
     { const { before: b, after: a, idle: i } = row.cloth;
       console.log(`   on the cloth: the stripes turn between neighbouring triangles by ${b.p50} / ${b.p90} / ${b.p99} -> ${a.p50} / ${a.p90} / ${a.p99} degrees (median / 90th / 99th), over 10 degrees at ${b.over10} -> ${a.over10} of ${a.edges} edges (the idle pose's own: ${i.p90} / ${i.p99}, ${i.over10})`); }
     for (const y of VIEWS) { const { before: b, after: a, idle: i } = row.views[y];
@@ -344,7 +355,7 @@ if (pngDir) {
     await fs.mkdir(pngDir, { recursive: true });
     await fs.writeFile(`${pngDir}/${file}`, Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ih), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]));
   };
-  for (const y of VIEWS) for (const mode of ['before', 'after']) { await draw(john.g, john.P, mode, y, `t4732-chest-${mode}-yaw${y}.png`); await draw(shirt.g, shirt.P, mode, y, `t4732-shirt-${mode}-yaw${y}.png`); }
+  for (const y of [...VIEWS, 90, -90]) for (const mode of ['before', 'after']) { await draw(john.g, john.P, mode, y, `t4732-chest-${mode}-yaw${y}.png`); await draw(shirt.g, shirt.P, mode, y, `t4732-shirt-${mode}-yaw${y}.png`); }
   console.log(`drew the coat front and the shirt before and after to ${pngDir}`);
 }
 if (jsonOut) await fs.writeFile(jsonOut, JSON.stringify(out, null, 1));

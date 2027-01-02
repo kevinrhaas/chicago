@@ -245,9 +245,16 @@ export const JET = Object.freeze({
  *             stripes are laid round the body there; the sleeve's lay, its seam and a lapel's stay
  *             on the bind pose. 78: John's idle clip at its first frame (the upper arm 78 degrees
  *             below level, straight down the side). Levels past LAYDOWN_LODS, and garments with no
- *             weight on an arm, lay as before (their own positions, shared: no new memory).
+ *             weight on an arm, lay as before (no new points).
+ *   pit       but the side below the armhole keeps its bind: there the arm's weight, swung down,
+ *             folds the cloth in on itself (linear blend's collapse under the arm, some 70 mm inward
+ *             on John's coat), and stripes laid on the fold crossed the front crease in a bright
+ *             zigzag (round 15's first picture run: wool-r14-shoulder-yaw60/yawm60, side-yaw90). In
+ *             shares of the upperarm joint's reach from the middle (|x|): faded in from [0] to [1]
+ *             below the joint's height, and from [2] to [3] out toward the side (John's coat: 40 to
+ *             100 mm below, 150 to 190 mm out).
  */
-export const LAY = Object.freeze({ lapel: /(^|_)(lapels?|revers)(_|$)/, armFloor: .17, armReach: .14, seam: .8, edge: 0, fold: 0, lean: .45, down: 78 });
+export const LAY = Object.freeze({ lapel: /(^|_)(lapels?|revers)(_|$)/, armFloor: .17, armReach: .14, seam: .8, edge: 0, fold: 0, lean: .45, down: 78, pit: Object.freeze([.2, .5, .73, .93]) });
 /** T-4732 round 15: the levels whose garments are laid arms down on points of their own (LAY.down). */
 export const LAYDOWN_LODS = /_lod[01]$/;
 /**
@@ -1156,11 +1163,13 @@ export function layDown(mesh) {
   const bones = mesh.skeleton?.bones, inv = mesh.skeleton?.boneInverses, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
   let out = null;
   if (mesh.isSkinnedMesh && bones && inv && si && sw && LAYDOWN_LODS.test(mesh.name ?? '')) {
-    const arm = new Array(bones.length).fill(null);
+    const arm = new Array(bones.length).fill(null), pit = {};
     for (const side of ['l', 'r']) {
       const k = bones.findIndex((b) => b.name === `upperarm_${side}`);
       if (k < 0) continue;
       const J = new THREE.Vector3().setFromMatrixPosition(inv[k].clone().invert());
+      const Jm = J.clone().applyMatrix4(mesh.bindMatrixInverse);
+      pit[Jm.x >= 0 ? 'l' : 'r'] = Jm;
       const a = (J.x >= 0 ? -1 : 1) * LAY.down * Math.PI / 180;
       const A = new THREE.Matrix4().makeTranslation(J.x, J.y, J.z).multiply(new THREE.Matrix4().makeRotationZ(a)).multiply(new THREE.Matrix4().makeTranslation(-J.x, -J.y, -J.z));
       const mark = (b) => { const i = bones.indexOf(b); if (i >= 0) arm[i] = A; for (const c of b.children) if (c.isBone) mark(c); };
@@ -1176,6 +1185,14 @@ export function layDown(mesh) {
         v.applyMatrix4(mesh.bindMatrix); acc.set(0, 0, 0); let ws = 0;
         for (let j = 0; j < 4; j++) { const w = sw.getComponent(i, j); if (!(w > 0)) continue; const A = arm[si.getComponent(i, j)]; t.copy(v); if (A) t.applyMatrix4(A); acc.addScaledVector(t, w); ws += w; }
         v.copy(acc.multiplyScalar(1 / (ws || 1))).applyMatrix4(mesh.bindMatrixInverse); moved = true;
+        // LAY.pit: the side below the armhole back to its bind, faded in below the arm's line and out
+        // toward the side seam (the joint's height and reach in the mesh's own units, its own side's).
+        t.fromBufferAttribute(pos, i);
+        const jt = t.x >= 0 ? pit.l ?? pit.r : pit.r ?? pit.l;
+        if (jt) {
+          const r = Math.abs(jt.x), f = THREE.MathUtils.smoothstep(jt.y - t.y, LAY.pit[0] * r, LAY.pit[1] * r) * THREE.MathUtils.smoothstep(Math.abs(t.x), LAY.pit[2] * r, LAY.pit[3] * r);
+          if (f > 0) v.lerp(t, f);
+        }
       }
       L[i * 3] = v.x; L[i * 3 + 1] = v.y; L[i * 3 + 2] = v.z;
     }
