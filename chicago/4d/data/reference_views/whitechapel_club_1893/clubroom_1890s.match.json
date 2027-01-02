@@ -2,7 +2,7 @@
   "structure_id": "whitechapel_club_1893",
   "view": "clubroom_1890s",
   "model": "renderers/web/js/city-1893/whitechapel-club.js",
-  "model_sha256": "c34f66d8cbd277b9a0846cd17c1234382738c854d33ca475b03f896e6280af9a",
+  "model_sha256": "b3a19bab8d84f6c5a009e60aa0341a27db09906fac69accec92b0f997c7445f0",
   "camera_sha256": "1df50e54936717c3058fa304431120e8f331561adb7ffbd533073a87dc8d23e4",
   "photo_sha256": "efd709bb0dd690bac9a825e1af8fbadc69b7d68cf15638b4161feaa67fb90c70",
   "side_by_side": "docs/RESEARCH/photo-match/whitechapel_club_1893/clubroom_1890s-side-by-side.jpg",
@@ -34,6 +34,10 @@
     },
     {
       "what": "The floor is even and dark",
+      "status": "fixed"
+    },
+    {
+      "what": "The armchairs have slim bows that stand on the seat, and thin arms that end at the bow",
       "status": "fixed"
     },
     {

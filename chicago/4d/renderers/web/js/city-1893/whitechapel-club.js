@@ -400,10 +400,17 @@ function chair(kit, x, y, deg, k0 = 1, arms = true) {
   kit.at(x, y, deg, () => {
     const m = P.chair, n = kit.light ? 6 : 12, seat = 0.45, top = 0.98;
     kit.prism(Array.from({ length: n }, (_, i) => { const a = 2 * Math.PI * i / n; const q = (v) => Math.sign(v) * Math.pow(Math.abs(v), 0.55); return [0.22 * k0 * q(Math.cos(a)) * (1 + 0.08 * Math.sin(a)), 0.21 * q(Math.sin(a))]; }), seat - 0.04, seat, m, { top: P.worn });
-    const bow = Array.from({ length: n + 1 }, (_, i) => { const a = Math.PI * i / n; return [0.245 * k0 * Math.cos(a), -0.17 - 0.1 * Math.sin(a), seat + 0.02 + (top - seat - 0.02) * Math.pow(Math.sin(a), 0.62)]; });
-    tube(kit, bow, 0.0145, m);
-    for (const q of kit.light ? [] : [-0.15, -0.09, -0.03, 0.03, 0.09, 0.15]) { const t = Math.acos(q / 0.245 / 1.0), h = seat + 0.02 + (top - seat - 0.02) * Math.pow(Math.sin(t), 0.62); kit.bar([q * 0.85 * k0, -0.17, seat], [q * k0, -0.17 - 0.1 * Math.sin(t), h], 0.007, m, 4); }
-    if (arms) for (const v of [-1, 1]) { const k = v * k0, A = [[k * 0.225, -0.23, 0.69], [k * 0.28, -0.06, 0.685], [k * 0.275, 0.13, 0.68]]; spun(kit, A[0], A[1], [[0, 0], [0, 0.013], [1, 0.019]], P.worn); spun(kit, A[1], A[2], [[0, 0.019], [0.7, 0.024], [0.95, 0.021], [1, 0]], P.worn); spun(kit, [k * 0.2, 0.08, seat], [k * 0.262, 0.09, 0.68], [[0, 0.009], [0.4, 0.015], [0.7, 0.01], [1, 0.011]], m); }
+    // the bow stands on the back of the seat and swells above it; its crown leans back
+    const at = (a) => { const c = Math.cos(a), h = Math.pow(Math.sin(a), 0.62); return [k0 * c * (0.172 + 0.09 * Math.sin(a)) * (1 + 0.1 * Math.sin(2 * a) ** 2), -0.165 - 0.085 * h, seat - 0.01 + (top - seat + 0.01) * h]; };
+    tube(kit, Array.from({ length: n + 5 }, (_, i) => at(Math.PI * i / (n + 4))), 0.0115, m);
+    const onBow = (q) => { let b = at(0); for (let i = 1; i < 120; i++) { const p = at(Math.PI * i / 120); if (Math.abs(p[0] - q) < Math.abs(b[0] - q) && p[2] > seat + 0.2) b = p; } return b; };
+    for (const q of kit.light ? [] : [-0.15, -0.09, -0.03, 0.03, 0.09, 0.15]) kit.bar([q * 0.82 * k0, -0.165, seat], onBow(q * k0), 0.0058, m, 5);
+    if (arms) for (const v of [-1, 1]) { // a thin arm from the bow forward to its post, its end rounded
+      let e = at(0); for (let i = 1; i < 60; i++) { const p = at(Math.PI / 2 * i / 60); if (p[2] < 0.685) e = p; }
+      const A = [[v * e[0], e[1], e[2]], [v * k0 * 0.238, -0.07, 0.68], [v * k0 * 0.238, 0.06, 0.675], [v * k0 * 0.225, 0.135, 0.668]];
+      tube(kit, A, 0.0115, m, 6); spun(kit, A[2], A[3], [[0, 0.0115], [0.6, 0.0165], [0.95, 0.014], [1, 0]], m);
+      spun(kit, [v * k0 * 0.185, 0.09, seat - 0.005], [v * k0 * 0.236, 0.08, 0.675], [[0, 0.008], [0.4, 0.012], [0.7, 0.008], [1, 0.009]], m);
+    }
     const ft = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [[a * 0.13, b * 0.12, seat - 0.03], [a * 0.215, b * 0.2, 0]]), mid = (l, t) => l[0].map((v, i) => v + (l[1][i] - v) * t);
     for (const [a, b] of ft) spun(kit, a, b, kit.light ? [[0, 0.015], [1, 0.015]] : [[0, 0.013], [0.2, 0.02], [0.36, 0.015], [0.39, 0.02], [0.42, 0.015], [0.6, 0.021], [0.86, 0.013], [0.89, 0.017], [0.92, 0.012], [1, 0.011]], m);
     for (let i = 0; i < 4; i++) for (const t of i % 2 ? [0.55] : [0.45, 0.72]) kit.bar(mid(ft[i], t), mid(ft[(i + 1) % 4], t), 0.009, m, 4);

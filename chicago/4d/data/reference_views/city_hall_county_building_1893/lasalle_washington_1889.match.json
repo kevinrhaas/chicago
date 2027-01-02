@@ -2,7 +2,7 @@
   "structure_id": "city_hall_county_building_1893",
   "view": "lasalle_washington_1889",
   "model": "renderers/web/js/city-1893/city-hall.js",
-  "model_sha256": "8bb983bcf4cbf2d7eb806d1bc1e9610e2c9da7ea6ac1f9a023bd9441798dd631",
+  "model_sha256": "2b547f7f2e3e4ac644780964deca10c21d9bbc233077f28bb4ceae76aa70dcd1",
   "camera_sha256": "db14e2a7325cb68e654d4eace756d8ff5adb92455b59eb7709a7d0f235c8801b",
   "photo_sha256": "9767432e6f458515728b0d674f2594cbfd0a71067f2098bc6afddeeee007ad84",
   "side_by_side": "docs/RESEARCH/photo-match/city_hall_county_building_1893/lasalle_washington_1889-side-by-side.jpg",
@@ -11,6 +11,30 @@
     {
       "what": "People, carriages, cable cars, lamps, poles, wires, pavement and neighbours: the scene draws them",
       "status": "not shown"
+    },
+    {
+      "what": "The bracket course under the pedestals: broad flat blocks side by side with thin joints, in the pale tone of the stone. The frieze between the piers comes as far forward, in plain blocks on the City half and a carved vine on the County half",
+      "status": "fixed"
+    },
+    {
+      "what": "The corner pier's rusticated courses run on round the County's court side to the edge of the pale strip",
+      "status": "fixed"
+    },
+    {
+      "what": "Long raised panels divided by small square posts fill the wall above the second-floor window heads in every bay",
+      "status": "fixed"
+    },
+    {
+      "what": "Capitals: two tiers of dense leaves with dark gaps, blunt curled tips and rolled corner scrolls; the attic pilasters have full leafy capitals that flare wider than the shaft",
+      "status": "fixed"
+    },
+    {
+      "what": "The City walls and pedestals are paler, about a third of the way to the columns",
+      "status": "fixed"
+    },
+    {
+      "what": "The porch piers now have backs, and the wall behind them is coursed, with jambs and imposts to its three arched doors. No picture shows that wall",
+      "status": "fixed"
     },
     {
       "what": "The bottom storey between the two bay piers has its third, lower pier, a ledge carried forward over all three, and windows in dark recesses",
@@ -33,7 +57,7 @@
       "status": "fixed"
     },
     {
-      "what": "Carving: deep leafy capitals about 1.5 m high, sprays of leaves above them on every face of the piers, a low vine in the stone's own tone round the basement piers, deeply twisted rope courses on the County half, leafy spandrels and keystones on the arches, solid scrolled brackets beside the windows",
+      "what": "Carving: sprays of leaves above them on every face of the piers, a low vine in the stone's own tone round the basement piers, deeply twisted rope courses on the County half, leafy spandrels and keystones on the arches, solid scrolled brackets beside the windows",
       "status": "fixed"
     },
     {
@@ -53,7 +77,7 @@
       "status": "fixed"
     },
     {
-      "what": "The unfinished joint on the County side: pale deep courses and moulded, broken cornices round a pale strip, with smooth stone below the ledge",
+      "what": "The unfinished joint on the County side: pale courses and moulded, broken cornices round a pale strip",
       "status": "fixed"
     },
     {
@@ -65,7 +89,7 @@
       "status": "not shown"
     },
     {
-      "what": "Capitals and brackets are cut as leaves and scrolls; the lowest relief (vine, sprays, parapet panels) is drawn on the stone in its own light and shade. Size and place follow the photographs; single leaves do not match one by one",
+      "what": "Leaf tips, scrolls and brackets are cut; flatter relief (the leaves on the capitals, vines, sprays, parapet panels) is drawn on the stone in its own light and shade. Size and place follow the photographs; single leaves do not match one by one",
       "status": "within tolerance"
     },
     {

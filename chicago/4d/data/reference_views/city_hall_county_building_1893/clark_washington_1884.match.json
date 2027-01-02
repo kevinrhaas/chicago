@@ -2,7 +2,7 @@
   "structure_id": "city_hall_county_building_1893",
   "view": "clark_washington_1884",
   "model": "renderers/web/js/city-1893/city-hall.js",
-  "model_sha256": "8bb983bcf4cbf2d7eb806d1bc1e9610e2c9da7ea6ac1f9a023bd9441798dd631",
+  "model_sha256": "2b547f7f2e3e4ac644780964deca10c21d9bbc233077f28bb4ceae76aa70dcd1",
   "camera_sha256": "66368fd306546a626c22240b91839638bfeb55b323364c84cd56952b66329ad3",
   "photo_sha256": "13e9ad5ab87a2d504e461d320fbc364a65fe67708f154744fe2c84837e7e9729",
   "side_by_side": "docs/RESEARCH/photo-match/city_hall_county_building_1893/clark_washington_1884-side-by-side.jpg",
@@ -11,6 +11,22 @@
     {
       "what": "People, carriages, cable cars, lamps, poles, wires, pavement and neighbours: the scene draws them",
       "status": "not shown"
+    },
+    {
+      "what": "The bracket course under the pedestals: broad flat blocks side by side with thin joints, in the pale tone of the stone. The frieze between the piers comes as far forward, in plain blocks on the City half and a carved vine on the County half",
+      "status": "fixed"
+    },
+    {
+      "what": "One long pedestal carries both columns of each Clark Street bay, with two baluster panels at its full height",
+      "status": "fixed"
+    },
+    {
+      "what": "Capitals: two tiers of dense leaves with dark gaps, blunt curled tips and rolled corner scrolls; the attic pilasters have full leafy capitals that flare wider than the shaft",
+      "status": "fixed"
+    },
+    {
+      "what": "The Washington Street arches have a scrolled keystone with a broad leaf, a vine up each jamb, and imposts that turn into the arch",
+      "status": "fixed"
     },
     {
       "what": "City Hall's corner pier by the gap now turns onto the court with its second pair of columns, pedestal, basement pier and attic pilasters; the plain wall starts behind it",
@@ -33,7 +49,7 @@
       "status": "fixed"
     },
     {
-      "what": "Carving: deep leafy capitals about 1.5 m high, sprays of leaves above them on every face of the piers, a low vine in the stone's own tone round the basement piers, deeply twisted rope courses on the County half, leafy spandrels and keystones on the arches, solid scrolled brackets beside the windows",
+      "what": "Carving: sprays of leaves above them on every face of the piers, a low vine in the stone's own tone round the basement piers, deeply twisted rope courses on the County half, leafy spandrels and keystones on the arches, solid scrolled brackets beside the windows",
       "status": "fixed"
     },
     {
@@ -65,7 +81,7 @@
       "status": "not shown"
     },
     {
-      "what": "Capitals and brackets are cut as leaves and scrolls; the lowest relief (vine, sprays, parapet panels) is drawn on the stone in its own light and shade. Size and place follow the photographs; single leaves do not match one by one",
+      "what": "Leaf tips, scrolls and brackets are cut; flatter relief (the leaves on the capitals, vines, sprays, parapet panels) is drawn on the stone in its own light and shade. Size and place follow the photographs; single leaves do not match one by one",
       "status": "within tolerance"
     },
     {

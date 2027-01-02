@@ -23,7 +23,7 @@ export function draw(full) {
   // Limestone both, the County's softer and paler, the City's darker and harder; soot on each.
   const county = stone('#82827d', '#a9a8a2', '#5a5955', '#74736d');
   county.foot = [mat('#7c7c79', FAMILY.carved), mat('#868683', FAMILY.carved)]; // the entrance piers stand on a darker, dressed base (1898)
-  const city = stone('#6e6e6a', '#8f8e89', '#4f4f4b', '#605f5a');
+  const city = stone('#82827d', '#a09f99', '#64645f', '#787771');
   kit.at(97.89 - 3.95 - HC, VM, 0, () => half(kit, { ...county, cable: true }, { statues: true, balusters: true }));
   kit.at(3.95 + HC, VM, 180, () => half(kit, city, { statues: false, balusters: false }));
   rotunda(kit, county);
@@ -75,7 +75,7 @@ function figures(kit, st) {
     });
   }, { res: 130 });
   return {
-    band: rinceau(2.2, 0.52, 4, 0.84), frieze: rinceau(2.4, 0.6, 4, 0.74), parapet: rinceau(2.2, 0.66, 4, 0.92), head: rinceau(1.9, 0.72, 4, 0.88),
+    band: rinceau(2.2, 0.52, 4, 0.84), frieze: rinceau(2.4, 0.6, 4, 0.94), parapet: rinceau(2.2, 0.66, 4, 0.92), head: rinceau(1.9, 0.72, 4, 0.88),
     chain: kit.figure(1.44, 0.38, (g) => { // two waves that cross, a button in every eye
       g.fillStyle = shade(wall, 0.6); g.fillRect(-1, -1, 4, 3);
       passes(g, (k) => { for (const q of [1, -1]) line(g, Array.from({ length: 60 }, (_, i) => { const x = -0.1 + i * 0.028; return [x, 0.19 + q * 0.12 * Math.sin(Math.PI * x / 0.36)]; }), 0.052 * k); for (let i = -1; i < 5; i++) { g.beginPath(); g.arc((i + 0.5) * 0.36, 0.19, 0.045 * k, 0, 7); g.fill(); } });
@@ -89,9 +89,26 @@ function figures(kit, st) {
       for (const a of [-2.3, -1.95, -1.57, -1.2, -0.85]) leaf(g, 0.95, 0.5, a, 0.4, 0.15, k); g.beginPath(); g.arc(0.95, 0.46, 0.07 * k, 0, 7); g.fill();
     }), { res: 130 }),
     // scrolled leafage in the corner over an arch, left hand; `flip` lays it the other way
+    // one broad lobed leaf between two curled ones, for the attic capitals; and the leaf down a keystone
+    cap: kit.figure(0.5, 0.56, (g) => { g.fillStyle = shade(wall, 0.5); g.fillRect(-1, -1, 3, 3); passes(g, (k) => {
+      for (const c of [-0.25, 0.25, 0.75]) { for (const [dx, a, l, w] of [[0, -1.57, 0.5, 0.24], [-0.02, -2.2, 0.3, 0.16], [0.02, -0.94, 0.3, 0.16]]) leaf(g, c + dx, 0.57, a, l, w, k); line(g, spiral(c - 0.25 + 0.07, 0.13, 0.08, 1, Math.PI * 0.5, 1.1), 0.035 * k); line(g, spiral(c - 0.25 - 0.07, 0.13, 0.08, -1, Math.PI * 0.5, 1.1), 0.035 * k); }
+    }); }, { res: 200 }),
+    key: kit.figure(0.56, 0.72, (g) => { g.fillStyle = shade(trim, 0.8); g.fillRect(-1, -1, 3, 3); passes(g, (k) => {
+      for (const [x, y, a, l, w] of [[0.28, 0.06, 1.57, 0.62, 0.3], [0.26, 0.1, 2.2, 0.32, 0.18], [0.3, 0.1, 0.94, 0.32, 0.18], [0.26, 0.3, 2.3, 0.3, 0.16], [0.3, 0.3, 0.84, 0.3, 0.16]]) leaf(g, x, y, a, l, w, k);
+    }); }, { res: 180 }),
+    // an eighth of a capital's bell: two tiers of leaves with dark between
+    bell: kit.figure(0.42, 1.24, (g) => { g.fillStyle = shade(wall, 0.27); g.fillRect(-1, -1, 3, 4); passes(g, (k) => {
+      for (const c of [0, 0.42]) { leaf(g, c, 0.8, -1.57, 0.54, 0.3, k); leaf(g, c, 0.66, -2.3, 0.22, 0.14, k); leaf(g, c, 0.66, -0.84, 0.22, 0.14, k); line(g, spiral(c + (c ? -0.11 : 0.11), 0.14, 0.085, c ? 1 : -1, Math.PI * 0.5, 1.2), 0.03 * k); }
+      leaf(g, 0.21, 1.25, -1.57, 0.5, 0.3, k); leaf(g, 0.21, 1.2, -2.2, 0.24, 0.14, k); leaf(g, 0.21, 1.2, -0.94, 0.24, 0.14, k);
+    }); }, { res: 170 }),
+    // a vine climbing the jamb of an arched entrance
+    jamb: kit.figure(0.72, 3.4, (g) => { g.fillStyle = shade(wall, 0.72); g.fillRect(-1, -1, 4, 6); passes(g, (k) => {
+      const x = (y) => 0.36 + 0.13 * Math.sin(Math.PI * y / 0.425); line(g, Array.from({ length: 90 }, (_, i) => [x(i * 0.04 - 0.08), i * 0.04 - 0.08]), 0.045 * k);
+      for (let i = 0; i < 8; i++) { const y = (i + 0.5) * 0.425, d = i % 2 ? -1 : 1; line(g, spiral(0.36 - d * 0.1, y, 0.13, d, d > 0 ? 0.2 : Math.PI - 0.2, 1.1), 0.035 * k); for (const [dy, a, l] of [[-0.12, -0.5, 0.24], [0.06, 0.35, 0.22], [0.2, -0.9, 0.2]]) leaf(g, x(y + dy), y + dy, d > 0 ? a : Math.PI - a, l, 0.17, k); }
+    }); }, { res: 130 }),
     corner: kit.figure(1.3, 1.9, (g) => { g.save(); g.beginPath(); g.rect(-0.1, -0.1, 1.5, 2.1); g.arc(1.3 + 1.52, 0.02 + 2.5, 2.36, 0, 7, true); g.clip('evenodd'); passes(g, (k) => {
-      line(g, [[0.12, 1.85], [0.14, 1.4], [0.24, 1.0], [0.42, 0.7]], 0.06 * k); line(g, spiral(0.5, 0.42, 0.27, 1, Math.PI * 0.6, 1.4), 0.06 * k); line(g, spiral(1.02, 0.2, 0.15, -1, Math.PI * 0.9, 1.2), 0.045 * k);
-      for (const [x, y, a, l, w] of [[0.14, 1.7, -0.7, 0.26, 0.18], [0.14, 1.5, -2.2, 0.2, 0.16], [0.18, 1.25, -0.5, 0.34, 0.2], [0.2, 1.05, -2.3, 0.24, 0.18], [0.3, 0.85, 0.1, 0.34, 0.2], [0.24, 0.72, -2.4, 0.3, 0.2], [0.74, 0.5, 0.5, 0.26, 0.18], [0.72, 0.3, -0.6, 0.28, 0.18], [0.3, 0.2, -2.5, 0.28, 0.18], [1.1, 0.3, 0.6, 0.2, 0.14]]) leaf(g, x, y, a, l, w, k);
+      line(g, [[0.12, 1.85], [0.14, 1.4], [0.24, 1.0], [0.42, 0.7]], 0.06 * k); line(g, spiral(0.5, 0.42, 0.27, 1, Math.PI * 0.6, 1.4), 0.06 * k); line(g, spiral(1.02, 0.2, 0.15, -1, Math.PI * 0.9, 1.2), 0.045 * k); line(g, [[0.56, 0.16], [0.7, 0.13], [0.82, 0.18], [0.9, 0.3]], 0.045 * k);
+      for (const [x, y, a, l, w] of [[0.14, 1.7, -0.7, 0.26, 0.18], [0.14, 1.5, -2.2, 0.2, 0.16], [0.18, 1.25, -0.5, 0.34, 0.2], [0.2, 1.05, -2.3, 0.24, 0.18], [0.3, 0.85, 0.1, 0.34, 0.2], [0.24, 0.72, -2.4, 0.3, 0.2], [0.72, 0.3, -0.6, 0.28, 0.18], [0.3, 0.2, -2.5, 0.28, 0.18], [0.66, 0.15, -0.5, 0.2, 0.14]]) leaf(g, x, y, a, l, w, k);
     }); g.restore(); }, { res: 130 }),
   };
 }
@@ -121,7 +138,7 @@ function half(kit, st, { statues, balusters }) {
     [[ZP, PORT[1]], [-2, PORT[1]], [-2, TOWER], [ZR, TOWER], [ZR, BAY[0]], [-1.84, BAY[0]], [-1.84, BAY[1]], [ZR, BAY[1]], [ZR, PIER.p[0]], [0, PIER.p[0]], [0, PIER.p[1]], [ZE, PIER.p[1]], [ZE, PIER.c[0]], [0, PIER.c[0]], [0, PIER.c[1]], [ZB, PIER.c[1]], [ZB, CORNER]],
     [[END.z, END.si], [0, END.si], [0, END.so], [ZE, END.so], [ZE, END.i], [0, END.i], [0, END.o], [-1.62, END.o]], statues ? 50.3 : 46.2, statues ? null : PIER.c);
   const R = kit.wall(main), L = R.length;
-  R.moulding(0, L, [[Y.imp, 0], [Y.imp + 0.12, 0.05], [11.35, 0.05]], st.cable ? st.soot : st.wall); R.moulding(0, L, [[11.35, 0.05], [11.45, 0.2], [11.62, 0.28], [11.7, 0.8]], st.soot); R.moulding(0, L, [[11.7, 0.8], [11.95, 0.86], [Y.c1, 1.0], [Y.c1 + 0.06, 0]], st.trim);
+  R.moulding(0, L, [[Y.imp, 0], [Y.imp + 0.06, 0.16], [10.7, 0.2], [10.72, 0.24], [11.4, 0.25]], st.trim); R.moulding(0, L, [[11.4, 0.25], [11.46, 0.27], [11.62, 0.28], [11.7, 0.8]], st.dark); R.moulding(0, L, [[11.7, 0.8], [11.95, 0.86], [Y.c1, 1.0], [Y.c1 + 0.06, 0]], st.trim);
   if (light) R.moulding(0, L, [[Y.cap, 0.04], [27.3, 1.11], [Y.c2 + 0.07, 0]], st.trim);
   else {
     R.moulding(0, L, [[Y.cap, 0.02], [25.32, 0.05], [25.33, 0.1], [25.62, 0.13], [25.64, 0.22], [25.8, 0.24], [25.82, 0.02]], st.trim);
@@ -133,9 +150,10 @@ function half(kit, st, { statues, balusters }) {
   kit.fine(() => {
     row(R, 0, L, 1.05, (s) => R.box(s - 0.17, s + 0.17, 11.46, 11.7, 0.2, 0.74, st.trim));
     R.at.slice(1).forEach((b, i) => { const a = R.at[i], l = b - a, w = Math.min(1.9, l - 0.12); if (l > 1.1 && l < 4.2) R.figure((a + b - w) / 2, (a + b + w) / 2, 25.83, 26.45, 0.125, st.fig.spray); });
-    if (st.cable) R.at.slice(1).forEach((b, i) => { // the vine over the windows and the arched entrances
-      const a = R.at[i], l = b - a, c = (a + b) / 2, h = l > 12.5 && l < 14 ? 2.6 : l > 9 && l < 10.5 ? l / 2 - 1.5 : l > 4.5 && l < 9 ? l / 2 - 0.15 : 0;
-      if (h) R.figure(c - h, c + h, 10.74, 11.34, 0.056, st.fig.frieze, 2.4);
+    R.at.slice(1).forEach((b, i) => { // between the piers the frieze stands as far forward as their brackets: plain blocks on the City, a vine on the County
+      const a = R.at[i], l = b - a, c = (a + b) / 2, h = l > 12.5 && l < 14 ? 2.84 : l > 9 && l < 10.5 ? l / 2 - 1.25 : l > 4.5 && l < 9 ? l / 2 : 0; if (!h) return;
+      R.moulding(c - h, c + h, [[Y.imp, 0.06], [Y.imp + 0.03, 0.16], [10.66, 0.2], [10.7, 0.38], [11.42, 0.45], [11.46, 0.27]], st.pale[2], { caps: false });
+      if (st.cable) R.figure(c - h + 0.1, c + h - 0.1, 10.76, 11.36, 0.452, st.fig.frieze, 2.4); else { const n = Math.round(h * 2 / 1.7); for (let j = 1; j < n; j++) { const q = c - h + 2 * h * j / n; R.rect(q - 0.018, q + 0.018, 10.72, 11.4, 0.455, st.joint); } }
     });
     row(R, 0, L, 0.84, (s) => R.moulding(s - 0.16, s + 0.16, [[26.5, 0.1], [26.52, 0.36], [26.68, 0.44], [26.76, 0.72], [26.98, 0.84], [27.0, 0.2]], st.leaf));
     row(R, 0, L, 0.36, (s) => { R.rect(s - 0.11, s + 0.11, 26.38, 26.54, 0.22, st.trim); R.poly([[s - 0.11, 26.38, 0.1], [s + 0.11, 26.38, 0.1], [s + 0.11, 26.38, 0.22], [s - 0.11, 26.38, 0.22]], st.soot); });
@@ -182,8 +200,8 @@ function half(kit, st, { statues, balusters }) {
     const at = (X, a, b) => { const p = X.mid + k * a, q = X.mid + k * b; return [Math.min(p, q), Math.max(p, q)]; };
     for (const [a, b] of [PIER.c, PIER.p]) order(kit, st, F, ...at(A, a, b), 0, ZW - 0.05, a === PIER.c[0] ? pair2(k, b - a) : [0.69, 2.26], { reach: a === PIER.c[0] ? 0.48 : 0 });
     if (!statues) order(kit, st, O, ...at(A, ...PIER.c), 0, ZW - 0.05, pair2(k, PIER.c[1] - PIER.c[0]));
-    order(kit, st, Q, ...at(A, ...PORT), 1.5, 0, [0.95, 2.72], { smooth: true });
-    order(kit, st, Q, ...at(A, 2.0, 3.72), 1.5, 0, [0.86], { smooth: true });
+    order(kit, st, Q, ...at(A, ...PORT), 1.5, 0, [0.95, 2.72], { smooth: true, free: true });
+    order(kit, st, Q, ...at(A, 2.0, 3.72), 1.5, 0, [0.86], { smooth: true, free: true });
     order(kit, st, F, ...at(A, 9.1, PORT[1]), -1.05, -2, [], { smooth: true, square: true });
     for (const [a, b] of [[BAY[0], BAY[0] + 1.25], [BAY[1] - 1.25, BAY[1]]]) order(kit, st, F, ...at(A, a, b), -1.84, ZR, [], statues ? { engaged: true } : { square: true });
     for (const X of ends) {
@@ -199,10 +217,10 @@ function half(kit, st, { statues, balusters }) {
     const t = pierWall(kit, F, ...at(A, 10.35, TOWER), -1.9, ZR);
     if (kit.light) t.rect(0, t.length, 0, Y.cap, 0, st.wall); else { courses(kit, low, t, { top: false }); t.rect(0, t.length, 9.56, Y.imp, 0, st.low); quoins(kit, st, t, Y.c1, Y.cap, { mid: 19.95 }); }
   }
-  if (balusters) for (const k of [-1, 1]) { const a = A.mid + k * 19.6, b = A.mid + k * 27; balustrade(kit, st, F, Math.min(a, b), Math.max(a, b), Y.c1, 13.15, -1.9); }
+  if (balusters) for (const k of [-1, 1]) { const a = A.mid + k * 19.6, b = A.mid + k * 27; pedestal(kit, st, F, Math.min(a, b), Math.max(a, b), -1.84, -2.75); }
   for (const C of corners(kit)) {
     if (kit.light) { C.rect(0, C.length, 0, Y.cap, 0, st.wall); continue; }
-    quoins(kit, st, C, Y.c1, Y.cap, { mid: 19.95 }); C.rect(0, C.length, Y.imp, Y.c1, 0, st.dark);
+    quoins(kit, st, C, Y.c1, Y.cap, { mid: 19.95 }); C.rect(0, C.length, Y.imp, Y.c1, 0, st.wall);
   }
   if (!light) for (const C of corners(kit, 0.36)) strip(low, C);
 
@@ -234,8 +252,9 @@ function strip(st, P) {
   put(9.6, 10.1, st.ash[1]); P.moulding(0, L, [[10.12, 0], [10.3, 0.12], [Y.imp, 0.14]], st.trim, { caps: false });
 }
 /* ---- a pier's own surface: side, front and side as one path, so courses and mouldings turn its corners ---- */
-function pierWall(kit, W, s0, s1, z, zb) {
+function pierWall(kit, W, s0, s1, z, zb, closed = false) { // `closed` for a pier that stands free, with a back
   const at = (s, d) => W.point(s, 0, d).slice(0, 2);
+  if (closed) return kit.wall([at(s0, zb), at(s0, z), at(s1, z), at(s1, zb)], { closed: true });
   return kit.wall([at(s0, zb), at(s0, z), at(s1, z), at(s1, zb)]);
 }
 const faces = (P) => P.at.slice(1).map((b, i) => [P.at[i], b]).filter(([a, b]) => b - a > 0.12);
@@ -295,12 +314,17 @@ function courses(kit, st, P, { smooth = false, top = true, base = false } = {}) 
   P.moulding(0, L, [[10.12, 0.0], [10.18, 0.1], [10.34, 0.14], [10.36, 0.2], [Y.imp - 0.02, 0.24], [Y.imp, 0.05]], st.trim, { caps: false });
 }
 /**
- * One carved leaf, seven triangles: it swells from its foot, is broadest near the top, and its tip
- * rolls over toward you. `put(a, b, c)` gives the place of a point across, up and out.
+ * One carved leaf, eight triangles: it swells from its foot, is broad and blunt near the top, and its
+ * tip rolls over toward you. `put(a, b, c)` gives the place of a point across, up and out.
  */
 function frond(kit, put, w, h, out, m, lean = 0) {
-  const p = (a, b, c) => put(a * w + lean * b * h, b * h, c * out), B0 = p(-0.34, 0, 0.05), B1 = p(0.34, 0, 0.05), R = p(0, 0.5, 0.42), S0 = p(-0.52, 0.68, 0.3), S1 = p(0.52, 0.68, 0.3), T = p(0, 1, 0.8), D = p(0, 0.76, 1.05);
-  kit.tri(B0, B1, R, m); kit.tri(B0, R, S0, m); kit.tri(B1, S1, R, m); kit.tri(S0, R, D, m); kit.tri(R, S1, D, m); kit.tri(S0, D, T, m); kit.tri(D, S1, T, m);
+  const p = (a, b, c) => put(a * w + lean * b * h, b * h, c * out), B0 = p(-0.42, 0, 0.05), B1 = p(0.42, 0, 0.05), R = p(0, 0.55, 0.5), S0 = p(-0.56, 0.62, 0.34), S1 = p(0.56, 0.62, 0.34), T0 = p(-0.36, 0.97, 0.78), T1 = p(0.36, 0.97, 0.78), D0 = p(-0.24, 0.8, 1.05), D1 = p(0.24, 0.8, 1.05);
+  kit.tri(B0, B1, R, m); kit.tri(B0, R, S0, m); kit.tri(B1, S1, R, m); kit.tri(S0, R, T0, m); kit.tri(R, S1, T1, m); kit.tri(R, D1, D0, m); kit.tri(D0, D1, T1, m); kit.tri(D0, T1, T0, m);
+}
+/** A rolled scroll end, its flat cheeks to either side: `at(u, v, o)` is a point across, up and out. */
+function scroll(kit, at, r, t, m, n = 8) {
+  const ring = (u) => Array.from({ length: n }, (_, i) => at(u, r * Math.sin(2 * Math.PI * i / n), r * Math.cos(2 * Math.PI * i / n))), A = ring(-t), B = ring(t);
+  for (let i = 0; i < n; i++) { const k = (i + 1) % n; kit.quad(A[i], B[i], B[k], A[k], m); if (i > 0 && i < n - 1) { kit.tri(B[0], B[k], B[i], m); kit.tri(A[0], A[i], A[k], m); } }
 }
 const onWall = (P, s, y, z) => (a, b, c) => P.point(s + a, y + b, z + c);
 /** Upper-storey coursing round a path: pairs of thin blocks with a deep joint under each pair. */
@@ -320,16 +344,17 @@ function quoins(kit, st, P, y0, y1, { z = 0.1, h = 0.92, mid = null } = {}) {
  * free columns, a square granite pier, or (the County's street pavilions) a column three-quarters
  * out of a granite pier.
  */
-function order(kit, st, W, s0, s1, z, zb, cols, { smooth = false, square = false, engaged = false, side = false, lower = true, reach = 0 } = {}) {
-  const P = pierWall(kit, W, s0, s1, z, zb), L = P.length, mid = (s0 + s1) / 2, low = { ...st, trim: st.lowTrim };
+function order(kit, st, W, s0, s1, z, zb, cols, { smooth = false, square = false, engaged = false, side = false, lower = true, reach = 0, free = false } = {}) {
+  const P = pierWall(kit, W, s0, s1, z, zb, free), L = P.length, mid = (s0 + s1) / 2, low = { ...st, trim: st.lowTrim };
   if (kit.light) {
     W.box(s0 - 0.05, s1 + 0.05, 0, Y.base, zb, z + 0.09, st.low); W.box(s0, s1, Y.base, Y.imp, zb, z, smooth ? st.smooth : st.low); W.box(s0 - 0.1, s1 + 0.1, 4.4, Y.belt, zb, z + 0.15, st.trim);
     W.box(s0, s1, Y.c1, Y.ped, zb, z + 0.04, st.trim);
+    if (free) for (const [y0, y1, m] of [[0, Y.imp, st.low], [Y.c1, Y.ped, st.trim]]) W.poly([[s1, y0, zb], [s0, y0, zb], [s0, y1, zb], [s1, y1, zb]], m);
   } else {
     if (lower) courses(kit, low, P, { smooth });
     consoles(kit, st, P);
     P.moulding(0, L, [[Y.c1, 0.05], [12.72, 0.05], [12.82, -0.06], [13.72, -0.06], [13.8, 0.02], [13.9, 0.08], [13.94, 0.18], [Y.ped - 0.05, 0.22], [Y.ped, 0.16]], st.trim, { caps: false });
-    for (const [a, b] of faces(P)) if (b - a > 0.55) { const k = 0.13; P.rect(a + k, b - k, 12.92, 13.64, -0.055, st.dark); P.moulding(a + k + 0.07, b - k - 0.07, [[12.99, -0.055], [13.02, -0.02], [13.54, -0.02], [13.57, -0.055]], st.wall); }
+    for (const [a, b] of faces(P)) if (b - a > 0.55) { const k = 0.13; P.rect(a + k, b - k, 12.92, 13.64, -0.055, st.dark); P.moulding(a + k + 0.07, b - k - 0.07, [[12.99, -0.055], [13.02, -0.02], [13.54, -0.02], [13.57, -0.055]], st.trim); }
     kit.flat(offsetOpen(P, 0.16), Y.ped, st.trim);
   }
   if (square) return squarePier(kit, st, W, s0 + 0.1, s1 - 0.1, z - 0.1, zb, GRANITE);
@@ -342,15 +367,18 @@ function order(kit, st, W, s0, s1, z, zb, cols, { smooth = false, square = false
   else squarePier(kit, st, W, s0 + 0.2 - (out < 0 ? reach : 0), s1 - 0.2 + (out > 0 ? reach : 0), f, zb, GRANITE2);
 }
 const offsetOpen = (P, by) => P.at.map((s) => P.point(s, 0, by).slice(0, 2));
-/** The tall fluted brackets of the first frieze, which lean out under the cornice. */
-function consoles(kit, st, P) {
-  P.rect(0, P.length, Y.imp, 11.5, 0.052, st.cable ? st.soot : st.dark);
-  for (const [a, b] of faces(P)) row(P, a + 0.04, b - 0.04, 0.95, (s) => {
-    P.moulding(s - 0.3, s + 0.3, [[10.78, 0.05], [10.8, 0.13], [11.2, 0.15], [11.42, 0.3], [11.6, 0.62], [11.7, 0.72]], st.cable ? st.dark : st.wall);
-    for (const k of [-0.13, 0.05]) P.rect(s + k, s + k + 0.08, 10.88, 11.16, 0.155, st.soot);
-    P.box(s - 0.26, s + 0.26, 10.6, 10.68, 0.05, 0.13, st.trim);
-  });
+/** The bracket course over a pier: broad flat blocks side by side with thin joints, leaning out under the cornice. */
+function consoles(kit, st, P, caps = false) {
+  P.moulding(0, P.length, [[Y.imp, 0.06], [10.64, 0.1], [10.7, 0.3], [11.28, 0.31], [11.38, 0.34], [11.5, 0.47], [11.62, 0.7], [11.7, 0.76], [11.72, 0]], st.trim, { caps });
+  for (const [a, b] of faces(P)) {
+    const n = Math.max(1, Math.round((b - a) / 0.62)), w = (b - a) / n;
+    for (let i = 0; i < n; i++) {
+      const s = a + (i + 0.5) * w; if (i) { const q = a + i * w, e = 0.022; P.rect(q - e, q + e, 10.7, 11.28, 0.314, st.joint); P.poly([[q - e, 11.28, 0.314], [q + e, 11.28, 0.314], [q + e, 11.5, 0.475], [q - e, 11.5, 0.475]], st.joint); }
+      if (w > 0.4) { P.rect(s - w * 0.3, s + w * 0.3, 10.585, 10.665, 0.2, st.joint); for (const k of [-1, 1]) P.rect(s + k * w * 0.17 - 0.012, s + k * w * 0.17 + 0.012, 10.84, 11.2, 0.312, st.dark); }
+    }
+  }
 }
+
 /** A square granite pier in three drums with its base and a carved capital on every face you can see. */
 function squarePier(kit, st, W, s0, s1, z, zb, m) {
   if (kit.light) { W.box(s0, s1, Y.ped, Y.cap, zb, z, m); W.rect(s0 - 0.12, s1 + 0.12, 23.5, Y.cap, z + 0.15, st.leaf); return; }
@@ -359,13 +387,14 @@ function squarePier(kit, st, W, s0, s1, z, zb, m) {
   P.rect(0, L, 14.76, 23.42, 0, m);
   for (const y of [17.5, 20.7]) P.rect(0, L, y, y + 0.03, 0.006, st.joint);
   P.moulding(0, L, [[23.42, 0], [23.46, 0.07], [23.56, 0.07], [23.6, 0.0]], m, { caps: false });
-  P.moulding(0, L, [[23.6, 0], [24.2, 0.03], [24.72, 0.14]], st.soot, { caps: false });
+  P.moulding(0, L, [[23.6, 0.02], [24.72, 0.2]], st.dark, { caps: false });
   P.moulding(0, L, [[24.72, 0.14], [24.74, 0.34], [Y.cap, 0.34], [Y.cap, 0]], st.leaf, { caps: false });
+  const ub = st.fig.bell, vm = ub && ub[1] + (ub[3] - ub[1]) * 0.45;
   for (const [a, b] of faces(P)) {
-    const n = Math.max(2, Math.round((b - a) / 0.36)), w = (b - a) / n;
-    for (const [y, h, k, out] of [[23.58, 0.62, 0, 0.26], [23.98, 0.64, 0.5, 0.34]]) for (let i = 0; i < n + (k ? 1 : 0); i++) frond(kit, onWall(P, Math.min(b - 0.02, Math.max(a + 0.02, a + (i + 0.5 - k) * w)), y, 0.01), w * 1.05, h, out, st.leaf);
-    for (const [e, k] of [[a, 1], [b, -1]]) if (e > 0.01 && e < L - 0.01) for (const t of [0, 1]) frond(kit, onWall(P, e + k * 0.02, 24.28, 0.02), 0.34, 0.5, 0.52, st.leaf, k * -0.35 * t);
-    row(P, a + 0.15, b - 0.15, 0.55, (s) => frond(kit, onWall(P, s, 24.4, 0.1), 0.3, 0.42, 0.28, st.trim));
+    const n = Math.max(1, Math.round((b - a) / 0.42)), w = (b - a) / n;
+    for (let i = 0; i < n && ub; i++) for (const [y0, z0, y1, z1, v0, v1] of [[23.6, 0.05, 24.16, 0.15, ub[1], vm], [24.1, 0.1, 24.73, 0.26, vm, ub[3]]]) { const l = a + i * w, q = l + w; kit.figured([P.point(l, y0, z0), P.point(q, y0, z0), P.point(q, y1, z1), P.point(l, y1, z1)], [ub[0], v0, ub[2], v1]); }
+    for (let i = 0; i < n; i++) { frond(kit, onWall(P, a + (i + 0.5) * w, 24.02, 0.12), 0.26, 0.2, 0.14, st.trim); if (i) frond(kit, onWall(P, a + i * w, 24.5, 0.16), 0.26, 0.2, 0.15, st.trim); }
+    for (const [e, k] of [[a, 1], [b, -1]]) frond(kit, onWall(P, e + k * 0.08, 24.16, 0.1), 0.3, 0.54, 0.26, st.trim, k * -0.3);
   }
 }
 
@@ -377,15 +406,16 @@ function column(kit, W, s, z, r, st) {
     : [[r * 1.3, y + 0.16], [r * 1.34, y + 0.24], [r * 1.3, y + 0.32], [r * 1.1, y + 0.37], [r * 1.17, y + 0.48], [r * 1.03, y + 0.58], [r, y + 0.72], [r, y + 3.2], [r * 0.86, 23.34], [r * 0.95, 23.4], [r * 0.95, 23.48], [r * 0.86, 23.52]], GRANITE, segs);
   kit.fine(() => {
     for (const [h, k] of [[3.3, 0.999], [6.5, 0.958]]) kit.lathe(e, n, [[r * k + 0.004, y + h], [r * k + 0.004, y + h + 0.025]], st.joint, segs);
-    kit.lathe(e, n, [[r * 0.84, 23.5], [r * 0.88, 24.2], [r * 1.05, 24.55], [r * 1.3, 24.76]], st.soot, 10);
+    // the bell in two tiers of painted leaves, the lower overhanging the foot of the upper
+    const ub = st.fig.bell, pt = (i, q, h) => [e + q * Math.cos(i * Math.PI / 4), n + q * Math.sin(i * Math.PI / 4), h];
+    for (const [q0, h0, q1, h1, v0, v1] of [[0.88, 23.5, 1.2, 24.1, 0, 0.47], [1.02, 24.04, 1.46, 24.77, 0.43, 1]]) for (let i = 0; i < 8; i++) { const v = (k) => ub[1] + (ub[3] - ub[1]) * k; if (ub) kit.figured([pt(i, r * q0, h0), pt(i + 1, r * q0, h0), pt(i + 1, r * q1, h1), pt(i, r * q1, h1)], [ub[0], v(v0), ub[2], v(v1)]); }
     // an abacus with hollow sides, its horns out over the corner scrolls
     const ab = Array.from({ length: 16 }, (_, i) => { const a = (i + 0.5) * Math.PI / 8, q = r * (1.42 + 0.34 * Math.abs(Math.sin(2 * a)) ** 3); return [e + q * Math.cos(a), n + q * Math.sin(a)]; });
     kit.prism(ab, 24.76, Y.cap + 0.02, st.leaf, { top: null, bottom: st.soot });
     const around = (a, r0, y0) => { const c = Math.cos(a), d = Math.sin(a); return (u, v, o) => [e + c * (r0 + o) - d * u, n + d * (r0 + o) + c * u, y0 + v]; };
-    for (const [k, y0, h, w, out] of [[0, 23.5, 0.56, 0.5, 0.24], [0.5, 23.84, 0.6, 0.5, 0.3]]) for (let i = 0; i < 8; i++) frond(kit, around((i + k) * Math.PI / 4, r * 0.84, y0), w * r * 1.75, h, out, st.leaf);
+    for (const [k, y0, q] of [[0.5, 23.96, 1.1], [0, 24.5, 1.24]]) for (let i = 0; i < 8; i++) frond(kit, around((i + k) * Math.PI / 4, r * q, y0), 0.3, 0.24, 0.22, st.trim);
     for (let i = 0; i < 4; i++) { // corner scrolls in two curled leaves, a flower between them
-      const a = Math.PI / 4 + i * Math.PI / 2; for (const q of [-0.16, 0.16]) frond(kit, around(a + q, r * 0.95, 24.2), 0.26, 0.56, 0.48, st.trim, q > 0 ? -0.2 : 0.2);
-      frond(kit, around(a + Math.PI / 4, r * 1.0, 24.42), 0.3, 0.42, 0.3, st.trim);
+      const a = Math.PI / 4 + i * Math.PI / 2; scroll(kit, around(a, r * 1.48, 24.58), 0.18, 0.1, st.trim, 10);
     }
   });
 }
@@ -400,12 +430,14 @@ function windows(kit, st, W, s0, s1, z, at, { shift = 0, portico = false, loggia
     if (!deep) W.moulding(s0, s1, [[4.35, z], [4.45, z + 0.1], [4.72, z + 0.18], [Y.belt, z + 0.12], [Y.belt + 0.06, z]], st.trim, { caps: false });
     skin(Y.belt, Y.c1, st.low, xs.map((s) => ({ s, w: 1.5, y: 5.6, h: 4.4, head: 'seg', rise: 0.28, reveal: 0.65, sash, sill: { h: 0.2, out: 0.14, m: st.trim } })));
     kit.fine(() => xs.forEach((s) => { // the long voussoirs over the first-storey heads
-      for (let k = -2; k <= 2; k++) { const t = k * 0.05, a = s + k * 0.33, y = 9.98 - 0.06 * k * k; W.poly([[a - 0.15, y, z + 0.05], [a + 0.15, y, z + 0.05], [a + 0.16 + t, 10.5, z + 0.05], [a - 0.16 + t, 10.5, z + 0.05]], k ? st.ash[(k + 4) % 4] : st.trim); }
+      for (let k = -2; k <= 2; k++) { const t = k * 0.05, a = s + k * 0.33, y = 9.98 - 0.06 * k * k; W.poly([[a - 0.15, y, z + 0.05], [a + 0.15, y, z + 0.05], [a + 0.16 + t, 10.5, z + 0.05], [a - 0.16 + t, 10.5, z + 0.05]], k ? st.pale[(k + 4) % 4] : st.trim); }
     }));
+    kit.fine(() => { const e = [s0, ...[...xs].sort((a, b) => a - b).flatMap((s) => [s - 0.8, s + 0.8]), s1]; for (let i = 0; i < e.length; i += 2) W.rect(e[i], e[i + 1], 9.99, 10.5, z + 0.03, st.pale[1]); });
     kit.fine(() => jambs(W, xs, s0, s1, 0.76, 1.5, 4.3, z, { ...st, wall: st.low }, [], 0.56));
     kit.fine(() => jambs(W, xs, s0, s1, 0.76, 5.1, 10.0, z, { ...st, wall: st.low }, [], 0.54));
   } else if (portico) {
-    skin(0, Y.c1, st.wall, xs.map((s) => ({ s, w: 2.5, y: 3.02, h: 6.4, head: 'round', reveal: 0.7, sash: { type: 'door', frame: M_OAK, solid: 0.3, lights: [1, 1] }, hood: { m: st.trim, w: 0.42, out: 0.12, key: 0.45, legs: 1.2 } })));
+    skin(0, Y.c1, st.wall, xs.map((s) => ({ s, w: 2.5, y: 3.02, h: 6.4, head: 'round', reveal: 0.7, sash: { type: 'door', frame: M_OAK, solid: 0.3, lights: [1, 1] }, hood: { m: st.trim, w: 0.42, out: 0.12, key: 0.45 } })));
+    kit.fine(() => porticoWall(W, xs, s0, s1, z, st));
   } else skin(0, Y.c1, st.wall, []);
   // the two storeys within the order
   W.box(s0, s1, Y.c1, 12.75, z, z + 0.12, st.trim);
@@ -436,7 +468,23 @@ function windows(kit, st, W, s0, s1, z, at, { shift = 0, portico = false, loggia
       if (pediments) { W.rect(s - 0.6, s + 0.6, 19.2, 19.8, z + 0.008, st.dark); W.box(s - 0.54, s + 0.54, 19.26, 19.74, z, z + 0.07, st.trim); for (const k of [-1, 1]) W.box(s + k * 0.86 - 0.13, s + k * 0.86 + 0.13, 19.44, 19.82, z, z + 0.13, st.trim); }
     });
   });
+  // the same over every other bay: long raised panels, divided by small square posts (1889, 1892)
+  if (!pediments) kit.fine(() => {
+    const S = [...xs].sort((a, b) => a - b), g = (S[1] - S[0]) / 2;
+    S.forEach((s, i) => {
+      const a = i ? s - g + 0.24 : s0 + 0.36, b = i < S.length - 1 ? s + g - 0.24 : s1 - 0.36;
+      for (const [y0, y1] of hoods[xs.indexOf(s)] ? [[19.22, 19.78]] : [[19.1, 19.78], [18.44, 18.96]]) { W.rect(a - 0.05, b + 0.05, y0 - 0.05, y1 + 0.05, z + 0.008, st.joint); W.box(a, b, y0, y1, z, z + 0.08, st.trim); }
+      if (i) { const q = s - g; W.box(q - 0.13, q + 0.13, 18.95, 19.84, z, z + 0.16, st.trim); W.rect(q - 0.065, q + 0.065, 19.56, 19.7, z + 0.165, st.dark); }
+    });
+  });
   kit.fine(() => { jambs(W, xs, s0, s1, 0.98, 12.9, 17.1, z, st, [], 0.53); jambs(W, xs, s0, s1, 1.06, 20.55, 24.4, z, st, [], 0.45); });
+}
+/** The wall behind the street portico, which no picture shows: coursed stone, with a base, jambs and an impost to each arched door. */
+function porticoWall(W, xs, s0, s1, z, st) {
+  const f = 3.02, sp = f + 6.4 - 1.25, e = [s0, ...[...xs].sort((a, b) => a - b).flatMap((s) => [s - 1.25, s + 1.25]), s1];
+  jambs(W, xs, s0, s1, 1.69, f + 0.4, sp - 0.36, z, st, [], 0.56); jambs(W, xs, s0, s1, 1.69, sp + 0.04, 9.9, z, st, [], 0.58); jambs(W, [], s0, s1, 0, 9.93, 10.49, z, st, [], 0.56);
+  for (const s of xs) for (const k of [-1, 1]) W.box(s + k * 1.46 - 0.21, s + k * 1.46 + 0.21, f, sp - 0.36, z, z + 0.12, st.trim);
+  for (let i = 0; i < e.length; i += 2) { W.box(e[i], e[i + 1], f, f + 0.4, z, z + 0.17, st.trim); W.moulding(e[i], e[i + 1], [[sp - 0.36, z + 0.12], [sp - 0.3, z + 0.16], [sp - 0.12, z + 0.17], [sp - 0.08, z + 0.26], [sp, z + 0.26], [sp + 0.02, z]], st.trim); }
 }
 function arcHood(kit, W, s, hw, y, rise, z, out, m) {
   const n = kit.light ? 3 : 10, f = (i, k) => { const a = Math.PI * (0.13 + 0.74 * i / n), R = hw / Math.cos(Math.PI * 0.13); return [s + R * k * Math.cos(a), y + (Math.sin(a) - Math.sin(Math.PI * 0.13)) * rise / (1 - Math.sin(Math.PI * 0.13)) - (1 - k) * 0.9]; };
@@ -488,6 +536,16 @@ function balustrade(kit, st, W, s0, s1, y0, y1, z) {
   if (kit.light) return;
   row(W, s0, s1, 0.42, (s) => { const [e, n] = W.point(s, 0, z); kit.lathe(e, n, [[0.08, a], [0.13, a + h * 0.35], [0.06, a + h * 0.8]], st.trim, 5); });
 }
+/** One long pedestal under both columns of a Clark Street bay, two baluster panels at its full height between them (1884, 1898). */
+function pedestal(kit, st, W, a, b, z, zb) {
+  if (kit.light) return W.box(a, b, Y.c1, Y.ped, zb, z + 0.04, st.trim);
+  const c = (a + b) / 2, m = st.trim;
+  W.moulding(a, b, [[Y.c1, z + 0.05], [12.72, z + 0.05], [12.82, z - 0.06], [12.84, z - 0.45]], m, { caps: false });
+  W.moulding(a, b, [[13.7, z - 0.45], [13.72, z - 0.06], [13.8, z + 0.02], [13.9, z + 0.08], [13.94, z + 0.18], [Y.ped - 0.05, z + 0.22], [Y.ped, z + 0.16], [Y.ped, zb]], m, { caps: false });
+  W.rect(a, b, 12.8, 13.75, z - 0.42, st.soot); W.poly([[b, Y.c1, zb], [a, Y.c1, zb], [a, Y.ped, zb], [b, Y.ped, zb]], m);
+  for (const [s, w] of [[a + 0.28, 0.28], [c, 0.26], [b - 0.28, 0.28]]) W.box(s - w, s + w, 12.8, 13.75, z - 0.42, z - 0.05, m);
+  for (const [p, q] of [[a + 0.56, c - 0.26], [c + 0.26, b - 0.56]]) row(W, p, q, 0.27, (s) => { const [e, n] = W.point(s, 0, z - 0.2); kit.lathe(e, n, [[0.085, 12.83], [0.05, 12.95], [0.105, 13.14], [0.05, 13.5], [0.085, 13.71]], st.wall, 5); });
+}
 /** The iron rail before the basement areas (Taylor 1884, the 1889 albertype). */
 function rail(kit, W, s0, s1, z) {
   kit.fine(() => {
@@ -520,21 +578,23 @@ function portals(kit, st, ends) {
     const z = 0.9, hw = END.pi, r = 1.5, spring = 7.75;
     W.skin({ s0: mid - hw, s1: mid + hw, y0: 0, y1: Y.imp }, st.wall, [{ s: mid, w: 2 * r, y: 0.02, h: spring + r, head: 'round', reveal: 1.6, sash: { type: 'none' }, jamb: st.dark, hood: { m: st.trim, w: 0.34, out: 0.3 } }], { z });
     kit.fine(() => { for (const [q, w, out] of [[0.34, 0.2, 0.2], [0.54, 0.24, 0.1]]) arch(W, mid, spring, r + q, w, z, out, st.lowTrim); });
-    W.moulding(mid - 0.34, mid + 0.34, [[spring + r - 0.05, z + 0.34], [spring + r + 0.4, z + 0.5], [Y.imp - 0.1, z + 0.42], [Y.imp - 0.05, z + 0.66], [Y.imp + 0.15, z + 0.66], [Y.imp + 0.15, z]], st.trim);
+    // the keystone: a scrolled bracket, a broad leaf down its face
+    const key = [[spring + r - 0.12, z + 0.1], [spring + r - 0.1, z + 0.4], [spring + r, z + 0.5], [spring + r + 0.12, z + 0.5], [spring + r + 0.2, z + 0.45], [spring + r + 0.94, z + 0.6], [spring + r + 0.98, z + 0.72], [Y.imp - 0.02, z + 0.76], [Y.imp, z + 0.84], [Y.imp + 0.15, z + 0.84], [Y.imp + 0.15, z]];
+    W.moulding(mid - 0.3, mid + 0.3, key, st.trim, { caps: false }); for (const k of [-0.3, 0.3]) key.slice(1).forEach(([y, d], i) => { const [y0, d0] = key[i], f = [[mid + k, y0, z], [mid + k, y0, d0], [mid + k, y, d], [mid + k, y, z]]; W.poly(k > 0 ? f.reverse() : f, st.trim); });
     kit.fine(() => { // leafage in the corners over the arch, a leafy key
       W.figure(mid - hw + 0.02, mid - hw + 1.32, 8.38, 10.28, z + 0.012, st.fig.corner); W.figure(mid + hw - 1.32, mid + hw - 0.02, 8.38, 10.28, z + 0.012, flip(st.fig.corner));
-      for (const [y, w, h, o] of [[9.42, 0.5, 0.62, 0.24], [9.78, 0.62, 0.6, 0.34]]) frond(kit, onWall(W, mid, y, z + 0.44), w, h, o, st.trim);
-      for (const q of [-1, 1]) frond(kit, onWall(W, mid + q * 0.24, 9.5, z + 0.42), 0.3, 0.7, 0.24, st.trim, q * 0.25);
+      for (const q of [-1, 1]) { const c = mid + q * 0.33; scroll(kit, (u, v, o) => W.point(c + u, spring + r + 0.06 + v, z + 0.36 + o), 0.17, 0.05, st.trim, 10); scroll(kit, (u, v, o) => W.point(c + u, Y.imp - 0.34 + v, z + 0.5 + o), 0.2, 0.05, st.trim, 10); }
+      const q = st.fig.key, y0 = spring + r + 0.2; if (q) kit.figured([W.point(mid - 0.28, y0, z + 0.46), W.point(mid + 0.28, y0, z + 0.46), W.point(mid + 0.28, y0 + 0.74, z + 0.606), W.point(mid - 0.28, y0 + 0.74, z + 0.606)], q);
     });
     W.moulding(mid - hw, mid + hw, [[Y.imp - 0.2, z], [Y.imp - 0.1, z + 0.12], [Y.imp + 0.1, z + 0.16], [Y.imp + 0.12, z]], st.trim, { caps: false });
     for (const k of [-1, 1]) {
-      const c = mid + k * (r + 0.6), b = (x, y0, y1, out, m) => W.box(c - x, c + x, y0, y1, z, z + out, m);
-      if (kit.light) { b(0.62, 0, spring, 0.4, st.lowTrim); continue; }
-      b(0.66, 0, 0.75, 0.5, st.lowTrim); b(0.6, 0.75, 2.55, 0.42, st.smooth);
-      W.moulding(c - 0.66, c + 0.66, [[2.55, z + 0.42], [2.65, z + 0.5], [2.8, z + 0.5], [2.95, z + 0.36], [2.96, z]], st.trim);
-      b(0.5, 2.95, 6.6, 0.3, st.lowTrim);
-      kit.fine(() => { W.rect(c - 0.34, c + 0.34, 3.15, 6.45, z + 0.305, st.soot); for (let y = 3.2, i = 0; y < 6.2; y += 0.2, i++) frond(kit, onWall(W, c + (i % 2 ? 0.13 : -0.13), y, z + 0.3), 0.34, 0.38, 0.14, st.trim, i % 2 ? 0.25 : -0.25); });
-      W.moulding(c - 0.62, c + 0.62, [[6.6, z + 0.3], [6.72, z + 0.42], [6.95, z + 0.44], [6.98, z + 0.34], [7.25, z + 0.34], [7.35, z + 0.5], [7.6, z + 0.66], [spring, z + 0.66], [spring + 0.02, z]], st.trim);
+      if (kit.light) { const c = mid + k * (r + 0.6); W.box(c - 0.62, c + 0.62, 0, spring, z, z + 0.4, st.lowTrim); continue; }
+      // one path round the jamb: its outer side, its face, and in through the arch to the doors
+      const q = [[r + 1.12, z], [r + 1.12, z + 0.3], [r - 0.03, z + 0.3], [r - 0.03, z - 1.58]].map(([a, d]) => W.point(mid + k * a, 0, d).slice(0, 2)), J = kit.wall(k > 0 ? q.reverse() : q), JL = J.length, m = st.lowTrim;
+      const [f0, f1] = faces(J).find(([a, b]) => Math.abs(b - a - 1.15) < 0.01);
+      J.moulding(0, JL, [[0, 0.16], [0.75, 0.16], [0.8, 0.1]], m, { caps: false }); J.rect(0, JL, 0.8, 2.55, 0.1, st.smooth); J.moulding(0, JL, [[2.55, 0.1], [2.65, 0.18], [2.8, 0.18], [2.95, 0.05], [2.96, 0]], st.trim, { caps: false });
+      J.rect(0, JL, 2.96, 6.6, 0, m); J.rect(f0 + 0.14, f1 - 0.14, 3.1, 6.5, 0.006, st.joint); J.figure(f0 + 0.2, f1 - 0.2, 3.16, 6.44, 0.012, st.fig.jamb);
+      J.moulding(0, JL, [[6.6, 0], [6.7, 0.1], [6.92, 0.12], [6.95, 0.03], [7.25, 0.03], [7.35, 0.14], [7.6, 0.26], [spring, 0.26], [spring + 0.01, -0.3]], st.trim, { caps: false });
     }
     const zi = z - 1.6, n = 9, j = kit.light ? 3 : 1;
     W.skin({ s0: mid - r - 0.3, s1: mid + r + 0.3, y0: 0, y1: Y.imp - 0.3 }, st.soot, [{ s: mid, w: 2.6, y: 1.6, h: 7.4, head: 'round', reveal: 0.12, sash: { type: 'door', frame: M_OAK, solid: 0.3, lights: [1, 1] } }], { z: zi });
@@ -572,11 +632,15 @@ function attic(kit, st, { A, ends, statues, main }) {
   const pil = (W, s, w, z, zb) => {
     if (light) return W.box(s - w / 2, s + w / 2, floor, top, zb, z + 0.05, st.trim);
     W.box(s - w / 2 - 0.05, s + w / 2 + 0.05, floor, 28.5, zb, z + 0.05, st.trim); W.box(s - w / 2, s + w / 2, 28.5, 32.85, zb, z, st.trim);
-    W.moulding(s - w / 2 - 0.03, s + w / 2 + 0.03, [[32.85, z], [32.95, z + 0.06], [33.0, z], [33.35, z + 0.1], [33.5, z + 0.16], [top, z + 0.16], [top, zb]], st.trim);
-    W.rect(s - w / 2, s + w / 2, 33.0, 33.4, z + 0.03, st.soot);
-    for (const [y, o, n] of [[32.96, 0.03, 4], [33.14, 0.06, 3]]) for (let i = 0; i < n; i++) frond(kit, onWall(W, s - w / 2 + (i + 0.5) * w / n, y, z + o), w / n * 1.15, 0.28, 0.1, st.leaf);
+    const C = pierWall(kit, W, s - w / 2, s + w / 2, z, zb), CL = C.length;
+    C.moulding(0, CL, [[32.66, 0], [32.7, 0.07], [32.8, 0.07], [32.84, 0.02], [32.86, 0.03], [33.42, 0.09], [33.43, 0.2], [top, 0.22], [top, 0]], st.trim, { caps: false });
+    for (const [a, b] of faces(C)) {
+      if (b - a < 0.2) continue; const n = Math.max(1, Math.round((b - a) / 0.5)), g = (b - a) / n;
+      C.figure(a, b, 32.86, 33.42, 0.094, st.fig.cap, g);
+      for (const [e, k] of [[a, 1], [b, -1]]) frond(kit, onWall(C, e + k * 0.1, 32.9, 0.06), 0.26, 0.52, 0.2, st.trim, k * -0.25);
+    }
     // the City's are finely reeded, the County's smooth (1889 and 1884 plates)
-    if (!st.cable) { const n = Math.round(w / 0.16); for (let i = 1; i < n; i++) W.rect(s - w / 2 + i * w / n - 0.022, s - w / 2 + i * w / n + 0.022, 28.75, 32.7, z + 0.004, st.soot); }
+    if (!st.cable) { const n = Math.round(w / 0.16); for (let i = 1; i < n; i++) W.rect(s - w / 2 + i * w / n - 0.022, s - w / 2 + i * w / n + 0.022, 28.75, 32.66, z + 0.004, st.dark); }
   };
   const jog = (W, s, z0, z1) => W.poly([[s, floor, z0], [s, floor, z1], [s, top, z1], [s, top, z0]], st.wall);
   for (const k of [-1, 1]) {
@@ -697,8 +761,14 @@ function court(kit, st, infill) {
     // the strip: from the belt to the attic windows, narrower toward the top
     const a = k > 0 ? 1.45 : L - 3.95, b = a + 2.5, lo = 5.0, hi = 30.3;
     kit.fine(() => {
+      if (infill) { // the corner pier's rusticated courses run on round the side to the edge of the strip, and under it (1889, 1892)
+        const low = { ...st, trim: st.lowTrim }, at = (s, d) => W.point(s, 0, d).slice(0, 2), e0 = a + 0.16, e1 = b - 0.12;
+        for (const p of [[at(0, 0), at(e0, 0), at(e0, -0.11)], [at(e1, -0.11), at(e1, 0), at(L, 0)]]) { const P = kit.wall(p); courses(kit, low, P); }
+        for (const [p, q] of [[0, e0], [e1, L]]) consoles(kit, st, kit.wall([at(p, 0), at(q, 0)]), true);
+        const M = kit.wall([at(e0, 0), at(e1, 0)]); courses(kit, low, M, { base: true }); M.moulding(0, M.length, [[4.35, -0.02], [4.45, 0.1], [4.72, 0.18], [Y.belt, 0.12], [Y.belt + 0.06, -0.1]], st.trim, { caps: false });
+      }
       const hard = (y) => !infill || y > 17.5; // the County's wall: deep courses above the ledge, smooth ashlar below it
-      for (let y = 0.1, i = 0; y < 34.6; i++) {
+      for (let y = infill ? 11.4 : 0.1, i = 0; y < 34.6; i++) {
         const base = y < 4.8, h = base ? 0.66 : infill ? 0.68 : y < 12.2 ? 0.52 : 0.47, t = Math.min(y + h, 34.9), m = infill ? st.pale[(i * 3 + (i >> 2)) % 4] : st.ash[(i * 3 + (i >> 2)) % 4], jag = (q) => 0.05 + 0.32 * (((i >> 1) * 7 + q * 5) % 4) / 3 + 0.07 * ((i + q) % 2);
         const runs = infill && y > lo && y < hi ? [[0, a + jag(0)], [b - jag(1), L]] : [[0, L]], e = hard(y) ? 0.06 : 0.014;
         for (const [p, q] of runs) { const n = Math.max(1, Math.round((q - p) / (infill ? 1.7 : 1.3))); for (let j = 0; j < n; j++) block(W, p + (q - p) * j / n + (j ? 0.008 : 0), p + (q - p) * (j + 1) / n - 0.008, y, t - (hard(y) ? 0.05 : 0.012), hard(y) ? 0.06 : 0.0, e, infill ? m : base ? st.rock[(i + j) % 5] : m); }
@@ -709,14 +779,12 @@ function court(kit, st, infill) {
       W.moulding(a + 0.1, b - 0.02, [[hi - 0.05, -0.05], [hi, 0.12], [hi + 0.3, 0.14], [hi + 0.34, 0.24], [hi + 0.62, 0.3], [hi + 0.66, 0]], st.dark);
       // the cornices and the ledge break off on either side, every member at its own length
       const stub = (e0, e1, ...members) => members.forEach(([prof, d, m = st.trim]) => { W.moulding(0, a + e0 + d, prof, m); W.moulding(b - e1 - d * 0.7, L, prof, m); });
-      stub(1.1, 1.1, [[[4.35, 0], [4.45, 0.1], [4.62, 0.16]], 0.1], [[[4.62, 0.16], [4.72, 0.18], [Y.belt, 0.14], [Y.belt + 0.06, 0]], -0.05]);
-      stub(0, 0.1, [[[10.12, 0], [10.18, 0.1], [10.34, 0.14], [10.36, 0.2], [Y.imp, 0.24], [Y.imp + 0.03, 0]], 0]);
-      stub(-0.1, -0.05, [[[11.35, 0.02], [11.45, 0.2], [11.62, 0.28], [11.7, 0.34]], 0.22, st.wall], [[[11.68, 0.3], [11.7, 0.78], [11.95, 0.86]], 0.05], [[[11.95, 0.86], [Y.c1, 1.0], [Y.c1 + 0.06, 0]], -0.12]);
+      stub(-0.1, -0.05, [[[11.68, 0.3], [11.7, 0.78], [11.95, 0.86]], 0.05], [[[11.95, 0.86], [Y.c1, 1.0], [Y.c1 + 0.06, 0]], -0.12]);
       stub(0.35, 0.45, [[[16.5, 0], [16.56, 0.1], [16.72, 0.14], [16.78, 0.24]], 0.12, st.wall], [[[16.78, 0.24], [16.82, 0.36], [17.1, 0.42], [17.3, 0.46], [17.36, 0]], -0.1]);
       stub(-0.25, 0.5, [[[18.2, 0], [18.26, 0.14], [18.5, 0.18], [18.56, 0.28], [18.86, 0.32], [18.92, 0]], 0]);
       stub(0.25, 0.3, [[[Y.cap, 0.02], [25.32, 0.05], [25.33, 0.1], [25.62, 0.13], [25.64, 0.22], [25.8, 0.24], [25.82, 0.02]], 0.1], [[[26.34, 0.02], [26.38, 0.1], [26.56, 0.12], [26.58, 0.26], [26.98, 0.28]], 0.18, st.wall]);
       stub(0.55, 0.45, [[[26.96, 0.2], [27.0, 0.9], [27.19, 0.94], [27.26, 0.95]], 0], [[[27.26, 0.95], [27.42, 1.1], [Y.c2, 1.11], [Y.c2 + 0.07, 0]], -0.16]);
-      for (const y of [11.46, 26.55]) for (const [p, q] of [[0, a - 0.1], [b + 0.1, L]]) row(W, p, q, 0.9, (s) => W.moulding(s - 0.16, s + 0.16, [[y, 0.15], [y + 0.14, 0.4], [y + 0.26, 0.7], [y + 0.4, 0.78]], st.wall));
+      for (const y of [26.55]) for (const [p, q] of [[0, a - 0.1], [b + 0.1, L]]) row(W, p, q, 0.9, (s) => W.moulding(s - 0.16, s + 0.16, [[y, 0.15], [y + 0.14, 0.4], [y + 0.26, 0.7], [y + 0.4, 0.78]], st.wall));
     });
     kit.quad([xi, k * v0, 0], [x, k * v0, 0], [x, k * v0, Y.par], [xi, k * v0, Y.par], COURT);
   }
