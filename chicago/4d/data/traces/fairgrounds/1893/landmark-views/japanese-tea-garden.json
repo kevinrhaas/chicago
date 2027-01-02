@@ -78,7 +78,7 @@
    "status": "fixed"
   },
   {
-   "what": "Metal crane, hooped bed edging, garden beds, paths and young trees",
+   "what": "Metal crane and hooped bed edging",
    "status": "open"
   },
   {
@@ -116,6 +116,22 @@
   {
    "what": "The Swedish tower is red in the model; the plate shows only its tone",
    "status": "open"
+  },
+  {
+   "what": "Plate 49: bare lawn in the garden; the plate shows pale winding paths, a planted mound, clipped shrubs and slender young trees before the awning",
+   "status": "fixed"
+  },
+  {
+   "what": "Plate 49: no foliage behind the right-hand house",
+   "status": "fixed"
+  },
+  {
+   "what": "Plate 49: a jagged brown band in the water before the garden. The reflection mirrored the whole plot as one block; it now mirrors the hall and the house",
+   "status": "fixed"
+  },
+  {
+   "what": "Exact lines of the paths, kinds of shrub and the colours of curtain, cane and tile",
+   "status": "not shown"
   }
  ]
 }

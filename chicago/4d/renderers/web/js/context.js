@@ -1052,6 +1052,13 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     out.census.triangles += aid.mesh.geometry.index.count / 3;
     (out.decks ??= []).push(...aid.decks);
     footprints.push(...aid.footprints);
+    const { plate57Landing } = await import('./island-landing-1893.js');
+    const covered = plate57Landing(out.doc.fair_basin.water_m, ground, detail, confidence);
+    out.group.add(covered.mesh);
+    meshes.push(covered.mesh);
+    pickable.set(covered.mesh, covered.site);
+    out.census.triangles += covered.mesh.geometry.index.count / 3;
+    footprints.push(...covered.footprints);
     const { inlandBoats } = await import('./water-transport-1893.js');
     const boats = inlandBoats(out.doc.fair_boats, out.doc.fair_basin.water_m, detail, confidence);
     smallCraft = boats.pieces;

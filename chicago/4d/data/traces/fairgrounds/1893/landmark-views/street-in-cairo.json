@@ -158,6 +158,22 @@
   {
    "what": "A sliver of the German Village tower shows above the dark corner house in the street view. Plate 98 shows that the tower stood there",
    "status": "open"
+  },
+  {
+   "what": "Street view: shop doors stood open on shelves of goods; the picture shows them shut or ajar on the dark",
+   "status": "fixed"
+  },
+  {
+   "what": "Plate 103: two tall round trees left the gateway and balcony in view; the plate shows a lower group of trees before a plain wall",
+   "status": "fixed"
+  },
+  {
+   "what": "Plate 103: the lecture hall’s pale boards, light cornice and large flag",
+   "status": "fixed"
+  },
+  {
+   "what": "Plate 103: the lecture hall’s flag blows the other way",
+   "status": "within tolerance"
   }
  ]
 }

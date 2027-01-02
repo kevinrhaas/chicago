@@ -990,6 +990,12 @@ function readingPool(confidence) {
 
 // The camera can cross a district instantly during a Jaunt. Update the visible
 // instance lists on the next frame, never rebuild geometry on a teleport.
+/** Plates 43, 54, 55 and 56 show the scrub dark and no two bushes alike. Its depth is an estimate. */
+function scrubShade(e,n,kind) {
+  const a=.5+.5*Math.sin(7.13*e+3.7*n), b=Math.sin(2.9*e-5.3*n), k=(kind==='willow'?.5:.56)+.24*a;
+  return new THREE.Color(k*(1+.09*b),k,k*(.97-.07*b));
+}
+
 export function furnishFair(rows, ground, confidence, detail, year, flags, plantings, tagFairCloth=null, feet=[], lunches=[]) {
   // T-4502. The sign selects which opposite seats have their lunch out.
   const picnicLunch = new Map(lunches.map(([e,n,side])=>[e+','+n,side]));
@@ -1034,7 +1040,9 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
       stems.push(stem);
       if (kind!=='cypress') continue;
     } else if (treeKinds.has(kind)) {
-      stems.push({e,n,y,h,crownW:kind==='elm'?null:h*(kind==='poplar'?.29:.7)});
+      // A recorded spread marks one of the thin young trees of plates 49 and 105 (T-4953).
+      const thin=historic&&kind==='deciduous'&&width>0;
+      stems.push({e,n,y,h,crownW:kind==='elm'?null:thin?width:h*(kind==='poplar'?.29:.7),...(thin&&(depth>0?{old:true}:{airy:true}))});
       continue;
     }
     if (plantings && planted.has(kind)) continue;
@@ -1071,6 +1079,7 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
     const xform=mat.compose(pos.set(e,floor,-n),q.setFromAxisAngle(up,-angle),scale.set(w,h,d)).clone();
     const closeM=34+.5*Math.hypot(w,d);
     groups.get(key).instances.push({e,n,xform,range,closeM,petals:bed?new THREE.Color(tint):null,
+      shade:historic&&(kind==='shrub'||kind==='willow')?scrubShade(e,n,kind):null,
       reach:esplanade ? (light?230:300) : kind.startsWith('lido')?(light?180:255):historic&&kind==='balustrade'?(light?175:430):clamp(h*(light?57:85),light?115:175,light?650:980)});
     if (historic && !light && kind==='balustrade') {
       // T-4576: the run's fifteen balusters as turned pieces of their own, shown while
@@ -1146,15 +1155,15 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
           if (mesh.castShadow) plantShadows(mesh);
           for (const [i,t] of instances.entries()) {
             mesh.setMatrixAt(i,t.xform);
-            if (colored) mesh.setColorAt(i,t.petals);
+            if (colored) mesh.setColorAt(i,t[colored]);
           }
           mesh.computeBoundingSphere();
           if (near!==false) { mesh.count=0; mesh.visible=false; }
           const from=near===null?beyond:near?0:threshold, to=near===null?Infinity:near?threshold:beyond;
           pieces.push({mesh,instances,from,to,colored});
         };
-        add(body,'context:fair:furnishing:'+kind,false);
-        if (petals) add(petals,'context:fair:petals',true);
+        add(body,'context:fair:furnishing:'+kind,instances[0].shade?'shade':null);
+        if (petals) add(petals,'context:fair:petals','petals');
       }
       continue;
     }
@@ -1203,7 +1212,7 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
         if (t.range ? !t.range.visible : d2>=t.reach**2) continue;
         if (d2<from**2 || d2>=to**2) continue;
         if (split && (d2 >= t.closeM**2) !== distant) continue;
-        if (colored) mesh.setColorAt(count,t.petals);
+        if (colored) mesh.setColorAt(count,t[colored]);
         mesh.setMatrixAt(count++,t.xform);
       }
       if (colored) mesh.instanceColor.needsUpdate=true;

@@ -30,6 +30,7 @@
  * kept from above. The footprints, heights and colours are the scene's own records. Ultra's
  * screen-space reflections stay in charge where they run (uChiUltraWater).
  */
+import { TEA, teaPlan } from './japanese-tea-1893.js';
 import { Color, DataTexture, LinearFilter, RedFormat, UnsignedByteType, Vector4 } from 'three';
 
 const LIMIT = 12;      // halls met per pixel
@@ -250,7 +251,15 @@ export function mirroredBoxes(doc) {
     box.size = (box.top - box.base) * Math.max(box.hx, box.hz);
     boxes.push(box);
   };
-  for (const district of doc.fair_districts ?? []) for (const b of district.buildings ?? []) for (const part of b.parts ?? []) add(part);
+  for (const district of doc.fair_districts ?? []) for (const b of district.buildings ?? []) {
+    // The tea garden's record is a whole plot. Its water would show that plot as one brown wall
+    // (plate 49), so the hall and the house stand in for it.
+    if (b.id === 'japanese_tea_house') {
+      const { ring } = teaPlan(b);
+      for (const t of [TEA.hall, TEA.house]) add({ pts: ring(t.at), height_m: t.eave + t.rise * .6, wall: '#8f8468' });
+      for (const part of b.parts.slice(1)) add(part);
+    } else for (const part of b.parts ?? []) add(part);
+  }
   for (const part of doc.fair_landmark?.footprints ?? []) add(part, doc.fair_landmark.wall);
   const republic = doc.fair_basin?.sites?.find((s) => s.model === 'republic');
   if (republic) {

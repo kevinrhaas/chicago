@@ -28,6 +28,7 @@ import { drawTransportation } from './transportation-1893.js';
 import { drawHorticulture } from './horticulture-1893.js';
 import { drawArts } from './arts-1893.js';
 import { drawTeaGarden } from './japanese-tea-1893.js';
+import { drawArmyHospital, drawFireGuard } from './service-halls-1893.js';
 import { drawPuck } from './puck-1893.js';
 import { drawChildrens } from './childrens-building-1893.js';
 import { drawVeniceMurano } from './venice-murano-1893.js';
@@ -81,6 +82,8 @@ export const halls = new Map([
   ['horticulture', drawHorticulture],
   ['palace_fine_arts', drawArts],
   ['japanese_tea_house', drawTeaGarden],
+  ['fire_guard', drawFireGuard],
+  ['army_hospital', drawArmyHospital],
   ['puck', drawPuck],
   ['childrens', drawChildrens],
   ['midway_28', drawVeniceMurano],

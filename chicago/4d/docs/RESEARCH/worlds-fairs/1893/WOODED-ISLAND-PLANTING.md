@@ -45,3 +45,7 @@ Using the first survey vertex or landmark origin plus each image’s u and v in 
 ### Rendering checks
 
 The three tree forms share the existing instanced renderer. In an isolated comparison with the original planting positions, 11 of 12 views used fewer triangles. Looking through the crown at E 4470 N −11436 in Full increased the tree count from 76,327 to 86,647 triangles. This comparison excludes the ground pass. It does not measure frame time. Close willows drop from 4,540 to 3,940 triangles in Full and from 1,778 to 1,624 in Light.
+
+### Scrub, tents and the covered boat
+
+[Plates 54](https://www.gutenberg.org/files/22847/22847-h/images/054.jpg), [55](https://www.gutenberg.org/files/22847/22847-h/images/055.jpg), [56](https://www.gutenberg.org/files/22847/22847-h/images/056.jpg) and [57](https://www.gutenberg.org/files/22847/22847-h/images/057.jpg) show dark, tangled scrub along the banks, a stout forked tree at the left of plate 55 and pale peaked tents by the Ho-o-den. Plate 57 shows a boat under a striped awning and a landing with white rails at its right edge. Both stand on the plate's lines of sight at the plan's bank, about 15 m farther from the camera than the plate suggests. The boat's owner, its colours and the cloth-covered shape at its stern are not identified.

@@ -24,6 +24,11 @@
  * the house, a striped canopy on poles, a thatched shelter, a notice board under its own roof,
  * and a fence of separate canes.
  *
+ * Plate 49 also shows the ground: pale paths that wind from the landing past a grassy mound to the
+ * open hall, a second one along the bank, and lawn between them. The ground is banked up here to
+ * the hall's floor as the plate shows it. The shrubs and slender trees on it are planted with the
+ * grounds (wooded-island.json, "Plate 49. The tea garden").
+ *
  * What is ours (L-1893-japanese-tea-4617): every dimension, read off the two plates against the
  * record's 23 by 29 m; the place of each building inside the rectangle; all colours but the
  * green roof; the sides no plate shows. The record's rectangle is unchanged and stays one
@@ -43,8 +48,17 @@ export const TEA = Object.freeze({
   lean: [26.35, 29.3, 5.8, 9.6],
   canopy: [17.6, 25.4, .7, 3.9],
   shelter: [9.8, 12.8, 2], notice: [7.2, 2],
-  lanterns: [[13.9, 3.2], [23.4, .5], [18.7, 13.2]],
-  benches: [[14.9, 1.5, .3], [16.2, 5.6, 1.2]],
+  lanterns: [[13.5, 3.3, .8], [23.4, .8, .95], [18.7, 13.2, .9]],
+  // The garden's own ground: [x0, x1, y0, y1], its height above the datum, mounds [x, y, rx, ry, rise]
+  // and gravel paths, each [x, y, half width].
+  earth: [.9, 30, .7, 14], lawn: .24, mounds: [[13.5, 3.3, 2.1, 1.9, .6], [19.2, 4.6, 1.7, 1.2, .25], [7.5, 2.5, 1.5, .9, .2]],
+  paths: [
+    [[12.9, .9, .8], [11.5, 2.2, .8], [10.6, 3.4, 1], [11.6, 5.3, 1], [14.2, 6, .9], [16.6, 5.6, .9], [17.2, 4.6, .6]],
+    [[14.6, 1, .6], [15.6, 1.7, .65], [16.5, 2.8, .7], [16.9, 4, .7], [16.4, 5.5, .7]],
+    [[1.4, 2.1, .35], [4.8, 2.1, .4], [6.9, 3.4, .45], [9, 4, .6], [10.6, 3.6, .7]],
+    [[2, 1.1, .3], [6, 1.2, .3], [9, 1.2, .35], [11.8, 1.6, .4]],
+  ],
+  benches: [[14.9, 3, .9], [16.2, 5.6, 1.2]],
   // the landing stage, [x, y] from the bank out over the water, and its width
   stage: { from: [12.8, .6], to: [14.2, -6.9], width: 1.7, deck: -1.25 },
   // low lattice hurdles either side of the landing, then canes round the garden
@@ -55,9 +69,10 @@ export const TEA = Object.freeze({
 });
 
 const WOOD = '#8a745a', PLANK = '#a38d6e', DARK = '#3d342b', VOID = '#241f1b', PAPER = '#e8e0cb', SHINGLE = '#99917e';
-const TILE = '#8d8f8c', TILE2 = '#7d807e', CANE = '#8b9068', CANE2 = '#737a55';
+const TILE = '#b3b4ad', TILE2 = '#979993', CANE = '#b4b892', CANE2 = '#90966f';
 const BAMBOO = '#b79c5e', TIE = '#6f5a32', STONE = '#b9b4a6', CREAM = '#efe6cf', RED = '#a2503f', THATCH = '#7a6a4b';
 const BOARD = '#3b3a36', LETTER = '#f3eee0';
+const GRASS = ['#647340', '#61703d', '#687643', '#5e6d3b'], GRAVEL = ['#d3c6a5', '#d0c2a0', '#d6c9a9'], FADED = '#b5826f';
 
 export function teaPlan(record) {
   const pts = record.parts[0].pts;
@@ -71,6 +86,35 @@ export function teaPlan(record) {
   const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], v = [(d[0] - a[0]) / D, (d[1] - a[1]) / D];
   const at = (x, y) => [a[0] + u[0] * x + v[0] * y, a[1] + u[1] * x + v[1] * y];
   return { W, ring, water: [at(k, k), at(L - k, k), at(L - k, D - k), at(k, D - k)] };
+}
+
+/**
+ * The garden's ground over the bank: heights on a grid, read back the way its triangles lie.
+ * `height(x, y)` is null outside it.
+ */
+export function teaGround(record, datum, ground, light = false) {
+  const [x0, x1, y0, y1] = TEA.earth, { W } = teaPlan(record), step = light ? 1.5 : .5;
+  const nx = Math.round((x1 - x0) / step), ny = Math.round((y1 - y0) / step), dx = (x1 - x0) / nx, dy = (y1 - y0) / ny;
+  const ease = (t) => { const k = Math.min(1, Math.max(0, t)); return k * k * (3 - 2 * k); };
+  const at = (i, j) => {
+    const x = x0 + i * dx, y = y0 + j * dy, [e, n] = W(x, y), bank = ground(e, n) - datum;
+    const edge = ease((x - x0) / 2.4) * ease((x1 - x) / 2.4) * ease((y - y0) / 3.6) * ease((y1 - y) / 1);
+    let h = bank + Math.max(0, TEA.lawn - bank) * edge;
+    for (const [mx, my, rx, ry, rise] of TEA.mounds) {
+      const q = ((x - mx) / rx) ** 2 + ((y - my) / ry) ** 2;
+      if (q < 1) h += rise * (1 - q) ** 2 * (1 + .5 * q);
+    }
+    return h + (edge > 0 ? .02 : -.06);
+  };
+  const H = Array.from({ length: nx + 1 }, (_, i) => Array.from({ length: ny + 1 }, (_, j) => at(i, j)));
+  const height = (x, y) => {
+    const u = (x - x0) / dx, v = (y - y0) / dy;
+    if (u < 0 || v < 0 || u > nx || v > ny) return null;
+    const i = Math.min(nx - 1, Math.floor(u)), j = Math.min(ny - 1, Math.floor(v)), a = u - i, b = v - j;
+    const p = H[i][j], q = H[i + 1][j], r = H[i + 1][j + 1], t = H[i][j + 1];
+    return a > b ? p + a * (q - p) + b * (r - q) : p + b * (t - p) + a * (r - t);
+  };
+  return { W, H, nx, ny, x: (i) => x0 + i * dx, y: (j) => y0 + j * dy, height };
 }
 
 export function drawTeaGarden(record, datum, bottom, api) {
@@ -103,7 +147,7 @@ export function drawTeaGarden(record, datum, bottom, api) {
     const n = Math.max(2, Math.round((r - l) / (light ? .6 : .13)));
     for (let i = 0; i < n; i++) {
       const a = l + i * (r - l) / n, b = l + (i + 1) * (r - l) / n, k = i % 2 ? .04 : 0;
-      f.face(i % 2 ? RED : CREAM, [a, lo, d + k], [b, lo, d + .04 - k], [b, hi, d + .04 - k], [a, hi, d + k]);
+      f.face(i % 2 ? FADED : CREAM, [a, lo, d + k], [b, lo, d + .04 - k], [b, hi, d + .04 - k], [a, hi, d + k]);
     }
   };
   const rails = (f, base) => {
@@ -182,6 +226,43 @@ export function drawTeaGarden(record, datum, bottom, api) {
     }
   };
 
+  // ---- the garden's ground: lawn banked to the hall's floor, a mound, gravel paths (plate 49) ----
+  const earth = teaGround(record, datum, api.ground ?? (() => bottom + .15), light);
+  const floor = (x, y) => earth.height(x, y) ?? foot;
+  const grow = () => {
+    const { W, H, nx, ny } = earth;
+    const put = (i, j, c) => api.vertex(W(earth.x(i), earth.y(j)), Y(H[i][j]), c);
+    for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+      const c = GRASS[(i * 7 + j * 5 + i * j) % 4];
+      put(i, j, c); put(i + 1, j, c); put(i + 1, j + 1, c);
+      put(i, j, c); put(i + 1, j + 1, c); put(i, j + 1, c);
+    }
+    TEA.paths.forEach((path, k) => {
+      const line = [], cells = light ? 1 : 4;
+      for (let i = 1; i < path.length; i++) {
+        const [a, b, c, d] = [path[i - 2] ?? path[i - 1], path[i - 1], path[i], path[i + 1] ?? path[i]];
+        const n = Math.max(1, Math.round(Math.hypot(c[0] - b[0], c[1] - b[1]) / (light ? 1.2 : .35)));
+        for (let m = i === 1 ? 0 : 1; m <= n; m++) {
+          const t = m / n;
+          line.push([0, 1, 2].map((q) => .5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t * t + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t ** 3)));
+        }
+      }
+      const rows = line.map(([x, y, w], i) => {
+        const p = line[Math.max(0, i - 1)], q = line[Math.min(line.length - 1, i + 1)], g = Math.hypot(q[0] - p[0], q[1] - p[1]);
+        return Array.from({ length: cells + 1 }, (_, m) => {
+          const s = (2 * m / cells - 1) * w * (light ? 1 : 1 + .07 * Math.sin(i * 1.7 + m * 2));
+          const X = x - (q[1] - p[1]) / g * s, Z = y + (q[0] - p[0]) / g * s;
+          return [W(X, Z), Y(floor(X, Z) + .035 + .012 * k)];
+        });
+      });
+      for (let i = 1; i < rows.length; i++) for (let m = 0; m < cells; m++) {
+        const c = GRAVEL[(i * 3 + m * 5) % 3], a = rows[i - 1][m], b = rows[i][m], d = rows[i][m + 1], e = rows[i - 1][m + 1];
+        for (const v of [a, b, d, a, d, e]) api.vertex(...v, c);
+      }
+    });
+  };
+  if (api.round) api.round(grow); else grow();
+
   // ---- the pavilion at the water (plate 49, left) ----
   {
     const T = TEA.water, sides = kit.frames(plan.water), front = sides[0];
@@ -230,7 +311,7 @@ export function drawTeaGarden(record, datum, bottom, api) {
       f.box(0, f.len, -.14, 0, head, T.eave, BAMBOO);
       const S = slope(f, { ...T, half }, i % 2 === 0);
       sheet(S, CANE2);
-      ribbed(S, .21, .085, .07, CANE, '#9a9c77');
+      ribbed(S, .21, .085, .07, CANE, '#c3c5a3');
       bar(f, S.at(-T.over + .03, .008), S.at(S.lo(.985), .985), .07, .11, CANE2, CANE);
     });
     bar(front, [half - T.over - .2, T.eave + T.rise - .02, -depth / 2], [front.len - half + T.over + .2, T.eave + T.rise - .02, -depth / 2], .11, .14, CANE2, CANE);
@@ -291,7 +372,7 @@ export function drawTeaGarden(record, datum, bottom, api) {
       // the tiled roof
       const S = slope(f, { ...T, half, stop }, i % 2 === 1);
       sheet(S, TILE2);
-      ribbed(S, .27, .1, .075, TILE, '#9b9c97');
+      ribbed(S, .27, .1, .075, TILE, '#c0c1ba');
       if (!light) f.face(DARK, S.at(S.lo(0), 0, -.1), S.at(S.hi(0), 0, -.1), S.at(S.hi(0), 0), S.at(S.lo(0), 0));
       // hips with a second, shorter roll over them, and an end tile
       bar(f, S.at(S.lo(0) + .06, .012), S.at(-over + stop * half, stop), .1, .17, TILE2, TILE);
@@ -378,26 +459,28 @@ export function drawTeaGarden(record, datum, bottom, api) {
     k[0].block(.2, 1.35, -.03, .02, .5, 2, CREAM, true); k[0].panel(1.35, .2, .5, 2, CREAM, -.031);
     for (const [bx, by, turn] of TEA.benches) {
       const c = Math.cos(turn), q = Math.sin(turn), g = kit.frame(plan.W(bx - .75 * c, by - .75 * q), plan.W(bx + .75 * c, by + .75 * q));
-      g.box(0, g.len, -.45, 0, .4, .46, CREAM); g.down(0, g.len, .4, -.45, 0, WOOD);
-      for (const x of [.08, g.len - .08]) for (const d of [-.4, -.02]) g.box(x - .025, x + .025, d - .025, d + .02, foot, .4, BAMBOO);
+      const low = floor(bx, by);
+      g.box(0, g.len, -.45, 0, low + .4, low + .46, CREAM); g.down(0, g.len, low + .4, -.45, 0, WOOD);
+      for (const x of [.08, g.len - .08]) for (const d of [-.4, -.02]) g.box(x - .025, x + .025, d - .025, d + .02, low - .2, low + .4, BAMBOO);
     }
   }
 
   // ---- stone lanterns: a stepped foot, a ringed shaft, the lamp box, a broad curled cap and a ball ----
-  for (const [x, y] of TEA.lanterns) {
+  for (const [x, y, size] of TEA.lanterns) {
+    const low = floor(x, y), lift = (rows) => rows.map(([h, r]) => [low + h * size, r * size]);
     const at = plan.W(x, y), n = light ? 6 : 12;
-    kit.turned(at, [[foot, .46], [.1, .46], [.1, .36], [.24, .32], [.3, .17], [.66, .15], [.69, .19], [.77, .19], [.8, .15], [1.14, .17],
-      [1.24, .32], [1.34, .34], [1.36, .2]], n, STONE);
-    kit.turned(at, [[1.36, .2], [1.68, .2]], n, light ? STONE : '#8b8678');
+    kit.turned(at, lift([[-.2, .46], [.1, .46], [.1, .36], [.24, .32], [.3, .17], [.66, .15], [.69, .19], [.77, .19], [.8, .15], [1.14, .17],
+      [1.24, .32], [1.34, .34], [1.36, .2]]), n, STONE);
+    kit.turned(at, lift([[1.36, .2], [1.68, .2]]), n, light ? STONE : '#8b8678');
     if (!light) for (let k = 0; k < 4; k++) {
       const a = k * Math.PI / 2 + .4, c = Math.cos(a), q = Math.sin(a), p = (u, r) => [at[0] + c * r - q * u, at[1] + q * r + c * u];
-      kit.frame(p(-.06, .205), p(.06, .205)).panel(0, .12, 1.42, 1.62, VOID);
+      kit.frame(p(-.06 * size, .205 * size), p(.06 * size, .205 * size)).panel(0, .12 * size, low + 1.42 * size, low + 1.62 * size, VOID);
     }
-    kit.turned(at, [[1.66, .2], [1.66, .44], [1.73, .49], [1.77, .44], [1.84, .26], [1.94, .11], [1.97, .07], [2.01, .12], [2.08, .13], [2.15, .09], [2.22, 0]], n, STONE);
+    kit.turned(at, lift([[1.66, .2], [1.66, .44], [1.73, .49], [1.77, .44], [1.84, .26], [1.94, .11], [1.97, .07], [2.01, .12], [2.08, .13], [2.15, .09], [2.22, 0]]), n, STONE);
   }
 
   // ---- bamboo: the hurdles by the landing, then canes along the shore and round the back ----
-  for (const [a, b] of TEA.hurdles) canes(kit.frame(plan.W(...a), plan.W(...b)), foot, .95, .24);
+  for (const [a, b] of TEA.hurdles) canes(kit.frame(plan.W(...a), plan.W(...b)), foot, floor(...a) + .85, .13);
   for (let i = 1; i < TEA.fence.length; i++) canes(kit.frame(plan.W(...TEA.fence[i - 1]), plan.W(...TEA.fence[i])), foot, 1.3, .2);
   for (let i = 1; i < TEA.runs.length; i++) {
     const [x0, y0, top] = TEA.runs[i - 1], [x1, y1] = TEA.runs[i];

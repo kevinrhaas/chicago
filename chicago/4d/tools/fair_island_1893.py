@@ -419,8 +419,9 @@ def island_borders(rows):
             keep.append(row)
         rows[:] = keep
         for kind, sites in [('deciduous', 'trees'), ('shrub', 'shrubs'), ('willow', 'willows')]:
-            for e, n, h in group.get(sites, []):
-                rows.append([kind, e, n, h, round(137.5*(e+n)) % 360, None, 0, 0])
+            for e, n, h, *spread in group.get(sites, []):
+                # A fourth figure is the spread of a thin young tree, a fifth marks an old one.
+                rows.append([kind, e, n, h, round(137.5*(e+n)) % 360, None, *(spread+[0, 0])[:2]])
 
 
 # Official Views plates 54 and 57 show the island's bank as one continuous
