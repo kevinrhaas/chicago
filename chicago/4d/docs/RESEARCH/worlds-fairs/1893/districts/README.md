@@ -75,7 +75,7 @@ Triangles in one whole frame of the published app, read at the named stands on 2
 | Scene | Full | Light |
 | --- | --- | --- |
 | Englewood | 482,000 to 613,000 | 199,000 to 203,000 |
-| Ashland | 377,000 to 453,000 | 114,000 to 158,000 |
+| Ashland | 377,000 to 468,000 | 114,000 to 158,000 |
 | Stock yards | 1,200,000 to 1,314,000 | 135,000 to 167,000 |
 
 At the yards, the cattle and hogs are about a third of the full count and the fences of the pens
