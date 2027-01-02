@@ -13,7 +13,7 @@ import { lay } from './carved-relief.js';
 import * as carving from './womans-temple-carving.js';
 
 const brick = mat('#a5887b', F.pressed), terra = mat('#a6877a', F.carved), terraDeep = mat('#80665b', F.carved), leafGround = mat('#8b7065', F.carved), terraPale = mat('#bb9f93', F.carved), quoin = mat('#957a6e', F.carved);
-const beds = mat('#7b736a', F.carved), rocks = ['#a89f95', '#9c938a', '#aea59b', '#a2998f', '#978e85'].map((c) => mat(c, F.rock)), under = mat('#756b62', F.rock), carve = mat('#8a8177', F.carved), graniteCut = mat('#b6ada3', F.carved), graniteDark = mat('#756b64', F.carved), granitePale = mat('#a0978d', F.carved);
+const beds = mat('#7b736a', F.carved), rocks = ['#a89f95', '#9c938a', '#aea59b', '#a2998f', '#978e85'].map((c) => mat(c, F.rock)), under = mat('#756b62', F.rock), graniteCut = mat('#b6ada3', F.carved), graniteDark = mat('#756b64', F.carved), granitePale = mat('#a0978d', F.carved);
 const slate = mat('#6f7579', F.stone), tile = mat('#9f7a6d', F.carved), crest = mat('#827c71', F.carved), lead = mat('#5d6062', F.iron);
 const common = mat('#8d7568', F.brick), sash = mat('#33261f', F.signpaint), ironwork = mat('#3a3631', F.iron), soffit = mat('#7c665b', F.carved), pane = mat('#3d4140', F.signpaint);
 
@@ -122,24 +122,7 @@ export function draw(kit) {
     }
     boss(w, s, y, r * 0.3, z + r * 0.08, m);
   };
-  /** One swelling leaf: a low domed oval, `a` its heading, its root at (s, y). */
-  const lobe = (w, s, y, len, wide, a, z, m) => {
-    const c = Math.cos(a), d = Math.sin(a), P = (t, x, h) => [s + len * t * c - wide * x * d, y + len * t * d + wide * x * c, z + h], e = [[0, 0], [0.3, -0.46], [0.72, -0.44], [1, -0.05], [0.8, 0.42], [0.32, 0.46]], top = P(0.58, 0.02, wide * 0.5);
-    for (let i = 0; i < 6; i++) { const q = e[(i + 1) % 6]; w.poly([P(...e[i], 0), P(...q, 0), top], m); }
-  };
-  /** A curled head with leaves swirling out from behind it. */
-  const curl = (w, s, y, r, z, m, turn = 1, a0 = 0, leaves = 5) => {
-    for (let i = 0; i < leaves; i++) { const a = a0 + i * 2 * Math.PI / leaves; lobe(w, s + r * 0.42 * Math.cos(a), y + r * 0.42 * Math.sin(a), r * 0.82, r * 0.66, a + turn * 0.75, z + r * 0.02 * (i % 3), m); }
-    const q = r * 0.52, at = (i, e, h) => { const a = a0 + 2 * Math.PI * (i + 0.3 * h) / 8; return [s + q * e * Math.cos(a), y + q * e * Math.sin(a), z + r * h]; };
-    for (let i = 0; i < 8; i++) { w.poly([at(i, 1, 0.12), at(i + 1, 1, 0.12), at(i + 1, 0.68, 0.44), at(i, 0.68, 0.44)], m); w.poly([at(i, 0.68, 0.44), at(i + 1, 0.68, 0.44), [s, y, z + r * 0.16]], i % 4 ? shade(m) : m); }
-  };
-  /** A curved leaf, ridged down its middle: root at (s, y), `a` its heading, bending by `bend`. */
-  const leaf = (w, s, y, len, a, z, m, bend = 0.9) => {
-    const mid = [s + len * 0.5 * Math.cos(a), y + len * 0.5 * Math.sin(a)], b = a + bend, tip = [mid[0] + len * 0.55 * Math.cos(b), mid[1] + len * 0.55 * Math.sin(b)];
-    const c = a + bend / 2, q = len * 0.3, l = [mid[0] - q * Math.sin(c), mid[1] + q * Math.cos(c), z], rr = [mid[0] + q * Math.sin(c), mid[1] - q * Math.cos(c), z], top = [...mid, z + len * 0.22];
-    w.poly([[s, y, z], rr, top], m); w.poly([rr, [...tip, z + len * 0.05], top], m); w.poly([[...tip, z + len * 0.05], l, top], m); w.poly([l, [s, y, z], top], m);
-  };
-  /** Dense leafwork over an area, kept out of `taken(s, y)`: curled heads close together with leaves between. */
+  /** The frieze's leafwork over an area, kept out of `taken(s, y)`. */
   const friezeWork = light ? null : carving.frieze(), friezeAt = friezeWork && kit.figure(friezeWork.w, friezeWork.h, friezeWork.paint(carving.TERRA), { res: friezeWork.res });
   const foliage = (w, s0, s1, y0, y1, taken = () => false) => kit.fine(() => lay(kit, friezeWork, friezeAt, (x, y, z) => w.point(x, y, 0.014 + z), { x0: s0, x1: s1, y0, y1, step: 0.15, keep: (x, y) => !taken(x, y) }));
   /** The lozenge bands between the windows of the tall bays. */
@@ -426,12 +409,12 @@ export function draw(kit) {
   });
 
   /* ------------------------------------------------------------------ granite: the two lower storeys */
-  base(kit, { orders, ringOf, boss, scroll, curl, leaf, lunette, turned });
+  base(kit, { orders, ringOf, boss, scroll, lunette, turned });
   rear(kit);
 }
 
 /** Ground and first floors in rock-faced granite, the entrance, the balustraded terrace. */
-function base(kit, { orders, ringOf, boss, scroll, curl, leaf, lunette, turned }) {
+function base(kit, { orders, ringOf, boss, scroll, lunette, turned }) {
   const { light } = kit, granite = light ? rocks[0] : beds;
   const IN = -17.41, sashes = { frame: sash, lights: [1] };
   // north half: terrace wall, wing front, Monroe front. Mirrored for the south.
@@ -543,7 +526,6 @@ function base(kit, { orders, ringOf, boss, scroll, curl, leaf, lunette, turned }
   X.face([[0, 0], [X.length, 0], [X.length, Y.cope], [0, Y.cope]], 0, granite, [hole, ...wins.map(ringOf)]);
   wins.forEach((o) => { const st = orders(X, o, 1, 0.05, 0.1, graniteCut); dress(X, { ...st.inner, reveal: 0.35, sash: { frame: sash, lights: [1], transom: o.y < 2 ? 0.75 : 0 } }, graniteCut, st.depth);
     X.poly([[o.s - o.w / 2, o.y - 0.02, 0.08], [o.s + o.w / 2, o.y - 0.02, 0.08], [o.s + o.w / 2, o.y + 0.16, -0.6], [o.s - o.w / 2, o.y + 0.16, -0.6]], graniteCut); });
-  const tone = ['#b2a99f', '#a69d93', '#bab1a7'].map((q) => mat(q, F.carved));
   const work = light ? null : { spandrel: carving.spandrel({ w: 5.82, h: 5.0, y0: 4.2, yc: YC, ro: RO + 0.42, round: [4.9, 8.2, 0.76] }), panel: carving.panel(), hem: carving.hem(2.277), leaves: carving.mirrored(), vine: carving.vine(), bracket: carving.bracket(), stone: carving.roughStone() };
   const sheet = work && Object.fromEntries(Object.entries(work).map(([n, q]) => [n, kit.figure(q.w, q.h, q.paint(n === 'leaves' || n === 'vine' || n === 'stone' ? carving.DIM : carving.STONE), { res: q.res })]));
   const K = 6.2;            // the two pilasters, off the centre line
