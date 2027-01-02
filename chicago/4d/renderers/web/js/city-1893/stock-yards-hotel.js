@@ -73,7 +73,7 @@ function stack(kit, u, v, y0, y1, w = .75) { kit.box(u, v, w, w, y0, y1 - .5, BR
 
 /** A wooden porch on turned posts with a balustraded flat roof. `posts` and `steps` are distances along its front. */
 function porch(kit, path, posts, steps, side) {
-  const W = kit.wall(path), L = W.length, FL = 1.75, r = kit.light ? .3 : .17;
+  const W = kit.wall(path), L = W.length, FL = 1.75, r = kit.light ? .45 : .17;
   const ring = [...path]; kit.prism(ring, FL - .2, FL, PAINT, { top: BOARD }); kit.prism(offsetRing(ring, .22), 4.72, 5.0, PAINT, { bottom: WOOD }); kit.prism(offsetRing(ring, .05), 4.42, 4.72, PAINT, { bottom: PAINT });
   const rail = (a, b, y, h) => { if (b - a < .2) return; W.box(a, b, y + h - .1, y + h, -.13, .03, PAINT, { back: true }); W.box(a, b, y + .08, y + .16, -.1, 0, PAINT, { back: true }); const n = Math.max(1, Math.round((b - a) / r)); for (let i = 0; i < n; i++) { const [e, v] = W.point(a + (b - a) * (i + .5) / n, 0, -.05); if (kit.light) kit.bar([e, v, y + .12], [e, v, y + h - .06], .03, PAINT, 4); else kit.lathe(e, v, [[.028, y + .14], [.05, y + .3], [.022, y + h * .62], [.03, y + h - .08]], PAINT, 5); } };
   const at = [0, side, ...posts.map((p) => side + p), L - side, L];

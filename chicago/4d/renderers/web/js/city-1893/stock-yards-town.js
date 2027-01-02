@@ -13,20 +13,22 @@ import { skin } from './stock-yards-exchange.js';
 
 const SHINGLE = mat('#67635b', F.frame), TAR = mat('#5b5852', F.ground), BOARD = mat('#8a7d69', F.frame), PALE = mat('#a59a83', F.frame), DECK = mat('#786d5d', F.wood);
 const BRICK = mat('#70483b', F.brick), COMMON = mat('#7b5746', F.brick), STONE = mat('#a79d88', F.carved), SASH = mat('#6b5c4b', F.signpaint), WHITE = mat('#b9b19e', F.signpaint);
-const RAILS = mat('#8f8676', F.signpaint);
+const RAILS = mat('#8f8676', F.signpaint), PANE = mat('#8d8371', F.sash);
 const box4 = (u0, v0, u1, v1) => [[u0, v0], [u1, v0], [u1, v1], [u0, v1]];
 
 /** A frame or brick building with a pitched, hipped or flat roof. `front` lists the walls that get built windows; the rest have panes. */
 export function house(kit, r, h, { m = BOARD, storeys = 1, roof = 'flat', rise = 2.5, along: way = null, bay = 3.4, front = '', sign = null, trim = WHITE, door = true, top = SHINGLE, win = [1, 1.7] } = {}) {
   const [u0, v0, u1, v1] = r, ring = box4(u0, v0, u1, v1), side = 'SENW', e = h / storeys, ax = way ?? (u1 - u0 > v1 - v0 ? 'u' : 'v');
+  const pane = (W, o) => { const [a, b, y, t] = [o.s - o.w / 2, o.s + o.w / 2, o.y, o.y + o.h], door = o.sash.type === 'door'; W.rect(a - .1, b + .1, door ? y : y - .1, t + .12, .025, trim); if (door) return W.rect(a, b, y, t, .04, SASH); const n = Math.max(1, Math.round(o.w / 1.3)); for (let k = 0; k < n; k++) { const c = a + o.w * k / n, e = a + o.w * (k + 1) / n; W.poly([[c, y, .04], [e, y, .04], [e, t, .04], [c, t, .04]], PANE, undefined, [c, y, e - c, t - y]); } };
   ring.forEach((p, i) => {
     const W = kit.wall([p, ring[(i + 1) % 4]]), L = W.length, n = Math.max(1, Math.round(L / bay)), fine = front.includes(side[i]), ops = [], gab = roof === 'gable' && (ax === 'u' ? i % 2 === 1 : i % 2 === 0);
     for (let s = 0; s < storeys; s++) for (let k = 0; k < n; k++) { const c = L * (k + .5) / n, main = s === 0 && door && k === Math.floor(n / 2) && (fine || i === 0); ops.push(main ? { s: c, w: Math.min(2.6, L / n * .8), y: .03, h: Math.min(2.9, e - .5), reveal: .2, sash: { type: 'door', frame: SASH, lights: [1, 1] } } : { s: c, w: win[0], y: s * e + .95, h: Math.min(win[1], e - 1.5), head: 'flat', reveal: .12, sill: { m: trim, h: .1, out: .06 }, sash: { frame: SASH } }); }
     const region = gab ? { ring: [[0, 0], [L, 0], [L, h], [L / 2, h + rise], [0, h]] } : { y0: 0, y1: h };
-    if (fine && !kit.light) { W.skin(region, m, ops); kit.fine(() => { for (const o of ops) W.box(o.s - o.w / 2 - .1, o.s + o.w / 2 + .1, o.y + o.h, o.y + o.h + .16, 0, .05, trim); }); W.cornice(0, L, h, { h: .45, out: .4, m: trim }); } else { W.skin(region, m); for (const o of ops) W.rect(o.s - o.w / 2, o.s + o.w / 2, o.y, o.y + o.h, .03, o.sash.type === 'door' ? SASH : M.glass); if (!kit.light) W.box(0, L, h - .25, h, 0, .12, trim); }
+    if (kit.light) { W.skin(region, m); for (const o of ops) W.rect(o.s - o.w / 2, o.s + o.w / 2, o.y, o.y + o.h, .03, o.sash.type === 'door' ? SASH : M.glass); } else { if (fine) W.skin(region, m, ops); else { W.skin(region, m); for (const o of ops) pane(W, o); } if (fine) kit.fine(() => { for (const o of ops) W.box(o.s - o.w / 2 - .1, o.s + o.w / 2 + .1, o.y + o.h, o.y + o.h + .16, 0, .05, trim); }); if (roof === 'gable' && !gab) W.moulding(-.3, L + .3, [[h - .42, 0], [h - .4, .06], [h - .22, .08], [h - .2, .28], [h - .1, .33]], trim); }
     if (!kit.light && sign?.[side[i]]) for (const g of [sign[side[i]]].flat()) W.sign({ s: L / 2, y: e + .1, w: Math.min(L * .85, g.length * .42), h: .55, z: .1, thick: .05, bg: '#b9b09a', color: '#3a2f27', text: g });
   });
-  const o = offsetRing(ring, .35);
+  const out = front ? .4 : .2, o = offsetRing(ring, roof === 'hip' ? (kit.light ? .35 : out + .03) : .35);
+  if (!kit.light && roof !== 'gable') { const W = kit.wall(ring, { closed: true }), d = front ? .45 : .3; W.moulding(0, W.length, [[h - d, 0], [h - d * .86, out * .2], [h - d * .5, out * .35], [h - d * .45, out * .84], [h - d * .15, out * .9], [h, out], [h, 0]], trim, { caps: false }); }
   if (roof === 'gable') ax === 'u' ? kit.gable(...o, h - .1, h + rise, top, { ends: null }) : kit.gable(o[1], o[2], o[3], o[0], h - .1, h + rise, top, { ends: null }); else if (roof === 'hip') kit.slope(o, h, h + rise, Math.min(u1 - u0, v1 - v0) * .42, top, { top }); else { kit.flat(ring, h - .12, TAR); }
 }
 
