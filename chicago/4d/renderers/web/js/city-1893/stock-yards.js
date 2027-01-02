@@ -180,7 +180,7 @@ function tracks(kit) {
       kit.at(a[0], a[1], deg, () => {
         if (!paved) kit.quad([0, -1.5, .012], [L, -1.5, .012], [L, 1.5, .012], [0, 1.5, .012], BALLAST);
         const top = paved ? .018 : .09; for (const d of [-gauge / 2, gauge / 2]) { kit.quad([0, d - .032, top], [L, d - .032, top], [L, d + .032, top], [0, d + .032, top], RAIL); if (!kit.light && !paved) { kit.quad([0, d - .032, 0], [L, d - .032, 0], [L, d - .032, top], [0, d - .032, top], RUST); kit.quad([L, d + .032, 0], [0, d + .032, 0], [0, d + .032, top], [L, d + .032, top], RUST); } }
-        if (!kit.light && !paved && a[1] > -62 && a[1] < 62 && a[0] > -100) for (let x = .5; x < L; x += .9) kit.quad([x, -1.25, .03], [x + .24, -1.25, .03], [x + .24, 1.25, .03], [x, 1.25, .03], TIE);
+        if (!kit.light && !paved && a[0] > -100) for (let x = .5; x < L; x += .9) kit.quad([x, -1.25, .03], [x + .24, -1.25, .03], [x + .24, 1.25, .03], [x, 1.25, .03], TIE);
       });
     }
   };

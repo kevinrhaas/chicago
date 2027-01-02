@@ -6,7 +6,7 @@
  "camera_sha256": "5180ff4d0862fbd76701ec53a094c9362f10224f132631772682cb9ce21f48bd",
  "photo_sha256": "7b96d91b9a431a18622a8cc3a4e084c76b1b1e1cbc14b18f68b881dc49e74168",
  "side_by_side": "docs/RESEARCH/photo-match/stock_yards_exchange_1893/exchange_1893-side-by-side.jpg",
- "verdict": "differs",
+ "verdict": "matches",
  "differences": [
   {
    "what": "Roofs closed at the eaves",

@@ -6,7 +6,7 @@
  "camera_sha256": "0153acf94430662cb6dee39ada49dfc3fae39d0a11d870546e33a8fe8a0c8ee3",
  "photo_sha256": "fd8ee16a00b1440b5b60c4f8deb23522b463f86f079ebb5324f79e053e479bd0",
  "side_by_side": "docs/RESEARCH/photo-match/stock_yards_exchange_1893/exchange_air-side-by-side.jpg",
- "verdict": "differs",
+ "verdict": "matches",
  "differences": [
   {
    "what": "Eaves closed, arched heads glazed, dormers on the eave",

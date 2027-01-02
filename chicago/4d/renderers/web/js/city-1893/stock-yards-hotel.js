@@ -86,10 +86,20 @@ function porch(kit, path, posts, steps, side) {
   function hand(s) { const p = W.point(s, FL + .84, 0), q = W.point(s, .98, 2.7); kit.bar(p, q, .05, PAINT); kit.bar([p[0], p[1], FL + .1], [q[0], q[1], .2], .05, PAINT); const c = W.point(s, 0, 2.75); kit.box(c[0], c[1], .2, .2, 0, 1.2, PAINT); kit.fine(() => { for (let i = 1; i < 14; i++) { const t = i / 14, e = W.point(s, 0, 2.7 * t); kit.bar([e[0], e[1], FL + .1 - (FL - .1) * t], [e[0], e[1], FL + .84 - (FL - .14) * t], .024, PAINT); } }); }
 }
 
-/** The iron balconies and ladders of a fire escape on an east wall, its middle at v. */
+/** A fire escape on an east wall: each landing hangs on the brick south of its window (middle at v), the ladder straight up beside the glass. */
 function escape(kit, u, v) {
-  for (const y of [5.9, 9.25, 12.2]) { kit.box(u + .45, v, .9, 1.9, y - .05, y, IRON, { bottom: IRON }); for (const h of [.45, .9]) { kit.bar([u + .88, v - .95, y + h], [u + .88, v + .95, y + h], .016, IRON); for (const d of [-.95, .95]) kit.bar([u, v + d, y + h], [u + .88, v + d, y + h], .016, IRON); } kit.fine(() => { for (let i = 0; i <= 8; i++) kit.bar([u + .88, v - .95 + i * .2375, y], [u + .88, v - .95 + i * .2375, y + .9], .01, IRON); }); for (const d of [-.9, .9]) kit.bar([u, v + d, y - .75], [u + .8, v + d, y - .04], .02, IRON); }
-  for (const [a, b] of [[2.6, 5.9], [5.9, 9.25], [9.25, 12.2], [12.2, 17.6]]) { const lean = b > 15 ? 0 : .5; for (const d of [-.2, .2]) kit.bar([u + .4 + lean * .6, v + d, a], [u + .4 - (lean ? 0 : .25), v + d, b], .018, IRON); kit.fine(() => { for (let y = a + .3; y < b; y += .3) { const t = (y - a) / (b - a), x = u + .4 + lean * .6 * (1 - t) - (lean ? 0 : .25 * t); kit.bar([x, v - .2, y], [x, v + .2, y], .01, IRON, 3); } }); }
+  const a = v - 1.66, b = v - .54, l = v - .77, x = .15, D = .56;
+  for (const y of [5.9, 9.25, 12.2, 14.7]) {
+    kit.box(u + D / 2, (a + l - .24) / 2, D, l - .24 - a, y - .05, y, IRON, { bottom: IRON }); kit.box(u + D - .03, (l - .24 + b) / 2, .06, b - l + .24, y - .05, y, IRON, { bottom: IRON }); kit.box(u + D / 2, b - .03, D, .06, y - .05, y, IRON, { bottom: IRON });
+    const r = y > 14 ? [.3] : kit.light ? [.9] : [.45, .9]; for (const h of r) { kit.bar([u + D - .02, a, y + h], [u + D - .02, b, y + h], .016, IRON); for (const q of [a, b]) kit.bar([u, q, y + h], [u + D - .02, q, y + h], .016, IRON); }
+    kit.fine(() => { for (let i = 0; i <= 6; i++) { const q = a + (b - a) * i / 6; kit.bar([u + D - .02, q, y], [u + D - .02, q, y + r.at(-1)], .01, IRON, 3); } });
+    kit.fine(() => { for (const q of [a + .04, b - .04]) kit.bar([u, q, y - .6], [u + D - .1, q, y - .04], .02, IRON, 4); });
+  }
+  for (const d of [-.17, .17]) {
+    kit.bar([u + x, l + d, 2.6], [u + x, l + d, 16.4], .018, IRON, 4);
+    kit.fine(() => { kit.bar([u + 1.08, l + d, 16.6], [u + 1.08, l + d, 17.45], .02, IRON, 4); kit.bar([u + 1.08, l + d, 17.45], [u + .5, l + d, 17.6], .02, IRON, 4); kit.bar([u + .5, l + d, 17.6], [u + .2, l + d, 17.1], .02, IRON, 4); }); // the rails turn over the eave on to the roof
+  }
+  kit.fine(() => { for (let y = 2.9; y < 15; y += .3) kit.bar([u + x, l - .17, y], [u + x, l + .17, y], .01, IRON, 3); });
 }
 
 function cupola(kit, u, v) {

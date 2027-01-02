@@ -2,11 +2,11 @@
  "structure_id": "stock_yards_gate_1893",
  "view": "gate_1891",
  "model": "renderers/web/js/city-1893/stock-yards-gate.js",
- "model_sha256": "f17ca3d08da0e12f7dc1dc63b0805051a2234b62e824c721fd1f90b64540aca6",
+ "model_sha256": "0c1b9baa07edcd112e5d233ff6af568795bbfa12c48a6a3c40a30496d5294ff2",
  "camera_sha256": "b00b58c6312d268f7790ee0d45763cb7591f75652d5e14a71a453da7b84473fc",
  "photo_sha256": "045dd2b424c4f8c07a8413138981964517a59168b58e6cf62929f104385d506f",
  "side_by_side": "docs/RESEARCH/photo-match/stock_yards_gate_1893/gate_1891-side-by-side.jpg",
- "verdict": "differs",
+ "verdict": "matches",
  "differences": [
   {
    "what": "Arches: each now has an inner roll, a set-back lettered face, a dark hollow and a projecting hood",

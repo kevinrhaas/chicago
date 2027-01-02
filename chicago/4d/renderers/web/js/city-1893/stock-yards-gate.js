@@ -219,7 +219,8 @@ function gate(kit) {
   }
   const C = kit.wall([[0, T0], [0, T1], [WEST, T1], [WEST, T0]], { closed: true });
   C.skin({ s0: T1 - T0, s1: T1 - T0 + 1.5, y0: H(4.3), y1: H(6.9) }, BAND); C.skin({ s0: 2 * (T1 - T0) + 1.5, s1: C.length, y0: H(4.3), y1: H(6.9) }, BAND);
-  C.moulding(0, C.length, [[H(6.6), 0], [H(6.63), .05], [H(6.82), .07], [H(6.87), .12], [H(6.96), .14], [H(6.97), 0]], SOOT, { caps: false });
+  // the middle roof's eave stops at the raking sides of the back gable
+  const mid = T1 - T0 + 1.5 + T1; for (const [p, q] of [[0, mid - 1.4], [mid + 1.4, C.length]]) C.moulding(p, q, [[H(6.6), 0], [H(6.63), .05], [H(6.82), .07], [H(6.87), .12], [H(6.96), .14], [H(6.97), 0]], SOOT, { caps: false });
   // roofs
   const m = WEST / 2;
   metalRoof(kit, box4(WEST - .1, S_END - .1, .1, T0 - .2), H(4.34), box4(m - .1, -6.18, m + .1, T0 - .2), H(5.9), H(6.33), [[-6.18, -1, .5]]);
@@ -264,7 +265,7 @@ function ironwork(kit) {
 /** One flat iron scroll in the plane of v and y (or of the frame's first axis). */
 function scroll(kit, e, n, y, r, d, along = false) {
   let was = null;
-  for (let i = 0; i <= 11; i++) { const t = Math.PI * 2 * 1.35 * i / 11, q = r * (1 - .55 * i / 11), a = q * Math.cos(t) * d, b = q * Math.sin(t), p = along ? [n + a, e, y + b] : [e, n + a, y + b]; if (was) kit.bar(was, p, .008, IRON, 3); was = p; }
+  for (let i = 0; i <= 8; i++) { const t = Math.PI * 2 * 1.35 * i / 8, q = r * (1 - .55 * i / 8), a = q * Math.cos(t) * d, b = q * Math.sin(t), p = along ? [n + a, e, y + b] : [e, n + a, y + b]; if (was) kit.bar(was, p, .008, IRON, 3); was = p; }
 }
 
 /** The stepped buttress at the north end, under its ivy. */
@@ -352,7 +353,10 @@ function station(kit) {
   kit.slope(box4(cu - .3, cv - .235, cu + .3, cv + .235), H(6.3), H(6.42), -.07, SOOT); kit.box(cu, cv, .78, .65, H(6.42), H(6.56), SOOT); kit.slope(box4(cu - .39, cv - .325, cu + .39, cv + .325), H(6.56), H(6.68), -.06, SOOT); kit.box(cu, cv, .92, .8, H(6.68), H(6.86), SOOT); kit.slope(box4(cu - .46, cv - .4, cu + .46, cv + .4), H(6.86), H(7.02), .14, SOOT, { top: M.dark });
   kit.lathe(cu, cv, [[.2, H(7.0)], [.2, H(7.1)], [.155, H(7.15)], [.14, H(7.78)], [.18, H(7.82)], [.18, H(7.92)], [.13, H(8.05)], [.1, H(8.05)]], mat('#6b4a3b', F.carved), kit.light ? 7 : 14);
   const pipe = mat('#4b4038', F.iron); kit.slope(box4(UE + .06, -11.97, UE + .34, -11.63), H(3.62), H(3.2), 0, pipe); kit.lathe(UE + .2, -11.8, [[.06, H(3.02)], [.08, H(3.22)], [.19, H(3.5)], [.21, H(3.72)]], pipe, 8); kit.lathe(UE + .2, -11.8, [[.075, LOW], [.075, H(3.05)]], pipe, 8);
-  kit.bar([.62, N + .02, H(3.05)], [.62, N + .5, H(3.18)], .018, IRON); kit.lathe(.62, N + .5, [[.03, H(3.2)], [.08, H(3.05)], [.13, H(2.9)], [.11, H(2.78)], [.03, H(2.72)]], mat('#e6dfc9', F.signpaint), 10);
+  // the lamp stands on a curved iron bracket on the slanting wall beside the oriel, under a small cap
+  const B = (z, y) => J.point(.52, H(y), z), [lu, lv] = B(.4, 0);
+  kit.fine(() => { const q = [[.1, 2.3], [.2, 2.33], [.31, 2.42], [.38, 2.54], [.4, 2.72]]; for (let i = 1; i < q.length; i++) kit.bar(B(...q[i - 1]), B(...q[i]), .02, IRON, 5); kit.bar(B(.08, 2.62), B(.39, 2.62), .013, IRON, 4); J.box(.47, .57, H(2.2), H(2.72), 0, .13, IRON); kit.lathe(lu, lv, [[.12, H(3.14)], [.05, H(3.2)], [.02, H(3.28)]], IRON, 8); kit.lathe(lu, lv, [[.02, H(2.66)], [.09, H(2.74)]], IRON, 8); });
+  kit.lathe(lu, lv, [[.03, H(3.2)], [.08, H(3.05)], [.13, H(2.9)], [.11, H(2.78)], [.03, H(2.72)]], mat('#e6dfc9', F.signpaint), 10);
   // the frame shed behind
   const shed = [[-2.45, -22.8], [-.1, -22.8], [-.1, V2], [-2.45, V2]], Bd = mat('#8d8069', F.frame);
   const Z = kit.wall(shed.slice(0, 3).concat([shed[3]])); Z.skin({ y0: 0, y1: 2.5 }, Bd); kit.wall([shed[3], shed[0]]).skin({ y0: 0, y1: 2.5 }, Bd, [{ s: 2, w: .9, y: .02, h: 2, sash: { type: 'board', frame: DOOR } }]); kit.slope(offsetRing(shed, .15), 2.5, 2.8, 1.2, METAL, { top: METAL });
