@@ -11619,6 +11619,17 @@ step "Seated in a long skirt, the skirt drapes over the seat's sides and back, w
 # Added at the end to keep earlier steps in their --part k/N slots.
 step "The Potawatomi woman's blanket stays over her sleeve with her hands clasped in front, at every level (T-4745)" \
   node tools/test_wrap_clasp_t4745.mjs
+# T-4727, T-4728 (People H22 round 14, the round 13 review's pictures, collars/john-turn-f04..f06 and
+# Mary's apron): a nick at the front of John Glessner's armhole, and Mary Reynolds' apron strap and
+# frill standing out past her shoulder. On the real exports dressed by dress()'s own passes (CPU):
+# in the pit of every sleeved coat's arm (John, the coachman, Peck, the 1812 private; LOD0 and
+# LOD1) few edges folded over, the shading normal near its posed surface and evened along the cloth
+# in every pose; Mary's strap laid on the bodice over the shoulder, less of it and the frill drawn
+# over her shoulders' line from the front (a z-buffer of the review frame, no light), the frill no
+# further out, and the strap shaded with its own faces. Not a visual review.
+# Added at the end to keep earlier steps in their --part k/N slots.
+step "Coat armpits no longer fold or shade as a nick, and Mary Reynolds' apron strap lies on her shoulder (T-4727, T-4728)" \
+  node tools/test_human_h22_round14.mjs
 
 check_summary
 exit $CHECK_FAILED
